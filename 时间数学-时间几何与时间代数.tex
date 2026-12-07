@@ -1,0 +1,3864 @@
+% 编译：xelatex main.tex
+% 英文全文：main-en.tex
+% 作者姓名请替换下一行。
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{margin=2.6cm}
+\setlength{\parskip}{0.15em}
+\setlength{\parindent}{2em}
+\numberwithin{equation}{section}
+\captionsetup{font=small,skip=8pt}
+\ctexset{
+  part/format = \Large\bfseries\raggedright,
+  part/name = {第,部分},
+  part/number = \chinese{part},
+  part/aftername = \quad,
+}
+
+\renewcommand{\proofname}{证明}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\newtheorem{axiom}[definition]{公理}
+
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命题}
+\newtheorem{lemma}[definition]{引理}
+\newtheorem{corollary}[definition]{推论}
+\newtheorem{conjecture}[definition]{猜想}
+
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{注}
+
+\newcommand{\paperauthor}{王怀东}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+
+\title{时间数学：时间几何与时间代数}
+\author{\paperauthor}
+\date{2026年12月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+时间几何把空间点定义为相干时钟的读数：坐标轴是相干波源，坐标值是干涉序数，长度由程函关系从序数的微分恢复。二维上，平面波给出仿射坐标，球面波给出双曲坐标。源不共线时两个序数至多决定两个点；相位展开与路径无关。共线三源的镜像，以及一般情形下的第二个交点，由不落在相应双曲线上的冗余源分开。圆周长与直径的序数差之比是圆周率。\color{blue}定理~\ref{thm:wavefront} 里，序数坐标的克里斯托费尔符号来自波前弯曲，两个模型里底流形上的曲率张量为零。任意维上，源向量线性无关时，球面波的容许点至多两个；实根个数由判别式分类，落在容许区间里的根才是容许点。\color{black}
+
+时间代数把正整数写成质数钟的叠加，频率 \(\log p\) 的振幅是赋值。加法问题是频率为质数的指数和的傅里叶系数：哥德巴赫方程的解数等于两列质数波的干涉累积映射。证明被猜想为寻找序数空间中的整数格点；对递归可枚举的存在性命题，这落实为丢番图整点。\color{blue}这个整数点是见证，不是形式系统中的一条证明。\color{black}
+
+无摩擦时，时长的增量只依赖时长本身，并且可以由演化重复。常数移相与时间平移是同一件事：移相量除以频率就是参数变换所对应的时长。共同移相挪动共同时间，单钟移相挪动钟与钟之间的时间差。一个复振幅是一对同频钟，相对序数是 \(1/4\)，两个实强度是实部与虚部。一个时刻的空间干涉图记下各路径的时间差。观测通道若每一步只给出一个字母，有限个空间采样沿这条通道写出时，时钟至少跨过采样个数减一步。\(n\) 个量子比特的一般纯态对应 \(2^n\) 对同频钟；可分态收成每只量子比特一对；纠缠态不能收成关于 \(n\) 的多项式对。一次读数给出确定的序数。量子测量的单次输出是随机的，全局相位也不是一段时长。这些结构与量子计算的干涉层存在形式上的对应关系。
+
+作者不是严肃的研究者，只是一名工程师。文章的错漏在所难免。这不影响时间数学本身的存在，也不影响它的有效。本文只做抛砖引玉。
+
+\medskip
+\noindent\textbf{关键词}\quad
+时间几何；时间代数；相干波源；干涉序数；质数频率；整数格点；移相
+
+\smallskip
+\noindent\textbf{MSC 2020}\quad
+03D35, 11A41, 11D99, 11N35, 11P32, 51M04, 53B20, 78A05
+\end{abstract}
+
+\tableofcontents
+
+\section{引言}
+
+作者不是严肃的研究者，只是一名工程师。文章的错漏在所难免。这不影响时间数学本身的存在，也不影响它的有效。本文只做抛砖引玉。
+
+测量空间有两种原始做法。一种用刚尺取值距离。另一种用钟：从波源到观测点的相位，是这只钟沿传播路径走过的周期数。若若干波源彼此相干，相对相位不随时间漂移，则它们可以当作同一只钟的不同出口。时间几何采用第二种做法，并把出口本身当作坐标轴。
+
+设波源 \(S_i\) 发出波长为 \(\lambda\) 的相干波，在点 \(p\) 的相位为 \(\theta_i(p)\)。单独一只钟只给出到该源的光程。几何信息在相对读数里。取参考源 \(S_0\)，令
+\begin{equation}
+\label{eq:order-def}
+m_i(p)=\frac{\theta_i(p)-\theta_0(p)}{2\pi}
+\end{equation}
+的一个实值提升，称为干涉序数。干涉条纹是 \(m_i\) 的等值线。读条纹，就是在读钟差。
+
+这一定义把三件已经分别存在的事情收成同一种几何。爱因斯坦用光信号校对时钟\cite{einstein1905}。Synge 在 1921 年提出，时空坐标可以只由时钟与光线生成，而不把刚尺当作原始对象\cite{synge1921}；Perlick 综述了由此发展出的多频率路径差的恢复所给出的坐标\cite{perlick2007}。工程上，到达时间差把点放在双曲线上，双曲导航与全球定位系统都使用这一事实\cite{chan1994,hofmann2001}。时间几何的对象不是其中某一个算法，而是这样的结构：轴是相干波源，读数是干涉序数，度规是序数微分的二次型。
+
+\color{blue}全文分四部分。\color{black}第一部分证明上述结构在二维自洽。第二部分把质数当作钟：乘法结构里频率是 \(\log p\)，加法结构里频率是质数本身。第三部分写证明与交汇、时长的加法、移相与时间平移的等同、复振幅的同频表示，以及干涉图沿时间通道的展开，并记下与量子测量的差别。本稿中的干涉都是波源共点的干涉：各波源共用一个时间原点。波源之间的常数相位错开与一段时间平移是同一件事：错开量除以频率就是这段时长。\color{blue}第四部分写下后来补上的推演。\color{black}尚未写入定理的部分留给数学家。
+
+\part{时间几何}
+
+\section{定义}
+\label{sec:def}
+
+设 \(M\) 是光滑流形，\(S^1=\R/2\pi\Z\)。光滑映射 \(\theta:M\to S^1\) 拉回 \(S^1\) 上的角形式，得到 \(M\) 上的实值闭 \(1\)-形式，记为 \(\alpha=\theta^{*}\dd\varphi\)。它在整数周期意义下是相位的微分：沿一条路径的累积映射给出相位增量，其值模 \(2\pi\) 与路径的端点一致。
+
+\begin{definition}[时间几何]
+\label{def:tg}
+设 \(n\ge 1\)。一个 \(n\) 维时间几何是
+\[
+\bigl(M,\lambda,\theta_0,\ldots,\theta_n,g\bigr),
+\]
+其中 \(M\) 是 \(n\) 维光滑流形，\(\lambda>0\)，每个 \(\theta_i:M\to S^1\) 光滑，\(g\) 是 \(M\) 上的黎曼度量，并且下列四条成立。
+\end{definition}
+
+\begin{axiom}[相干]
+\label{ax:coh}
+\(\theta_0,\ldots,\theta_n\) 是同一时间切片上的相位。相对相位 \(\theta_i-\theta_0\) 不再含独立的时间漂移。下文只讨论这个切片，并把 \(M\) 看作该切片上的空间。
+\end{axiom}
+
+\begin{axiom}[等波长]
+\label{ax:eik}
+若 \(\alpha_i=\theta_i^{*}\dd\varphi\)，则在整个 \(M\) 上
+\begin{equation}
+\label{eq:eikonal}
+\abs{\alpha_i}_g=\frac{2\pi}{\lambda}.
+\end{equation}
+因此每只钟的一个周期沿其相位梯度方向对应长度 \(\lambda\)。
+\end{axiom}
+
+\begin{axiom}[坐标]
+\label{ax:chart}
+\(1\)-形式
+\[
+\omega_i=\frac{\alpha_i-\alpha_0}{2\pi},\qquad i=1,\ldots,n,
+\]
+在 \(M\) 的一个稠密开集上线性无关。
+\end{axiom}
+
+\begin{axiom}[观测]
+\label{ax:obs}
+直接观测量是圆周值 \(\theta_i-\theta_0\in S^1\)，等价于序数的小数部分。几何序数是 \(\omega_i\) 的实值积分。强度 \(\cos(\theta_i-\theta_0)\) 只决定到符号与整数平移；本稿的观测取相位本身，不把强度当作全部数据。
+\end{axiom}
+
+\begin{definition}[时间图]
+\label{def:chart}
+设 \(U\subset M\) 单连通，且 \(\omega_1,\ldots,\omega_n\) 在 \(U\) 上点点无关。取基点 \(p_*\in U\) 与实数 \(m_i(p_*)\)。定义
+\begin{equation}
+\label{eq:lift}
+m_i(p)=m_i(p_*)+\int_{p_*}^{p}\omega_i.
+\end{equation}
+映射 \(\Phi=(m_1,\ldots,m_n)\) 称为 \(U\) 上的时间图。
+\end{definition}
+
+公理~\ref{ax:chart} 使 \(\Phi\) 的微分在 \(U\) 上可逆，故 \(\Phi\) 是局部微分同胚。它是否整体单值、是否单射，取决于 \(\omega_i\) 的周期与模型，分别在第~\ref{sec:unwrap} 节和第~\ref{sec:unique} 节解决。
+
+\begin{remark}
+公理~\ref{ax:eik} 是程函条件。它把钟的周期换成尺子，而不另外引入与波源无关的长度原语。度规 \(g\) 可以随定义一起给出，也可以在模型中由波前构造后再验证 \eqref{eq:eikonal}。下文两个模型走第二条路：先写相位，再验证它们与欧氏度量组成时间几何。
+\end{remark}
+
+\section{两个模型}
+\label{sec:models}
+
+本节的两个模型都是二维的，使用三只钟 \(\theta_0,\theta_1,\theta_2\)。
+
+\subsection{平面波}
+
+设 \(M\) 是欧氏平面 \(\R^2\) 的开子集，\(g\) 为欧氏度量。取常波矢 \(k_0,k_1,k_2\in\R^2\)，\(\abs{k_i}=2\pi/\lambda\)，以及初相位 \(\varphi_i\)。令
+\[
+\theta_i(p)=k_i\cdot p+\varphi_i\pmod{2\pi}.
+\]
+则 \(\alpha_i=k_i^{\flat}\)，\(\abs{\alpha_i}=2\pi/\lambda\)。并且
+\[
+\omega_i=\frac{(k_i-k_0)^{\flat}}{2\pi}.
+\]
+若 \(k_1-k_0\) 与 \(k_2-k_0\) 张成 \((\R^2)^{*}\)，则 \(\omega_1,\omega_2\) 是常值余标架，\(\Phi\) 是仿射同构的限制。等序数线是直线条纹。这是波源位于无穷远时的时间图：轴的方向是波矢之差，刻度是波长。
+
+\subsection{球面波}
+
+设 \(S_0,S_1,S_2\in\R^2\) 两两不同，\(M=\R^2\setminus\{S_0,S_1,S_2\}\)。令
+\begin{equation}
+\label{eq:spherical}
+\theta_i(p)=\frac{2\pi}{\lambda}\abs{p-S_i}\pmod{2\pi},
+\end{equation}
+初相位已取为 \(0\)。距离函数在除去自身源点处光滑，故 \(\theta_i\) 光滑。欧氏梯度满足
+\[
+\nabla\abs{p-S_i}=u_i(p),\qquad
+u_i(p)=\frac{p-S_i}{\abs{p-S_i}},
+\]
+因此 \(\abs{\alpha_i}=2\pi/\lambda\)。几何序数可取为全局公式
+\begin{equation}
+\label{eq:mi-sphere}
+m_i(p)=\frac{\abs{p-S_i}-\abs{p-S_0}}{\lambda}.
+\end{equation}
+它是 \eqref{eq:order-def} 的一个提升，因为两端模 \(1\) 相差整数，而右端连续，整数只能是常数；在 \(S_0\) 与 \(S_i\) 的中垂线上右端为 \(0\)，该常数为 \(0\)。
+
+\begin{proposition}
+\label{prop:triangle}
+\(\abs{m_i(p)}\le D_i/\lambda\)，其中 \(D_i=\abs{S_i-S_0}\)。等号成立当且仅当 \(p\) 落在过 \(S_0\) 与 \(S_i\) 的直线上、且两点之一位于 \(p\) 与另一点之间的那条射线上。在该射线上 \(u_i=u_0\)，故 \(\omega_i=0\)。
+\end{proposition}
+
+\begin{proof}
+三角形不等式给出 \(\abs{\abs{p-S_i}-\abs{p-S_0}}\le D_i\)。等号的几何条件是 \(p,S_0,S_i\) 共线且三点的次序使较短的一段被较长的一段覆盖，即上述射线。在从 \(S_0\) 看去越过 \(S_i\) 的射线上，\(p-S_i\) 与 \(p-S_0\) 同向，故 \(u_i=u_0\)。另一条射线同样。
+\end{proof}
+
+于是球面波的时间图以双曲线为坐标网：\(m_i=c\) 是以 \(S_0,S_i\) 为焦点、距离差为 \(c\lambda\) 的一支。\(c\) 的符号选择支。\(m_i=0\) 是中垂线，即退化的双曲线。
+
+\begin{proposition}
+\label{prop:models}
+在公理~\ref{ax:chart} 的非退化开集上，平面波模型与球面波模型都是定义~\ref{def:tg} 意义下的时间几何。平面波的时间图是仿射的；球面波的时间图是双曲的，且 \(\abs{m_i}<D_i/\lambda\) 在非退化点上成立。
+\end{proposition}
+
+\begin{proof}
+等波长已在上文验证。平面波情形，\(\omega_i\) 为常值，无关性即波矢差的无关性。球面波情形，
+\begin{equation}
+\label{eq:grad-m}
+\nabla m_i=\frac{u_i-u_0}{\lambda},
+\end{equation}
+故 \(\omega_i\) 无关当且仅当这些向量无关。命题~\ref{prop:triangle} 排除了等号射线，因为那里 \(\nabla m_i=0\)。
+\end{proof}
+
+\section{局部坐标定理}
+\label{sec:local}
+
+\begin{theorem}
+\label{thm:local}
+设 \(p\in M\) 使 \(\omega_1(p),\ldots,\omega_n(p)\) 线性无关。则存在 \(p\) 的邻域 \(V\)，使时间图 \(\Phi:V\to\Phi(V)\) 是光滑微分同胚。特别地，在二维球面波模型中，只要 \(u_1(p)-u_0(p)\) 与 \(u_2(p)-u_0(p)\) 不平行，\((m_1,m_2)\) 就是 \(p\) 附近的坐标。
+\end{theorem}
+
+\begin{proof}
+\(\Phi\) 的微分在 \(p\) 处的行向量是 \(\omega_i(p)\)，由假设满秩。反函数定理给出局部光滑逆。球面波的微分由 \eqref{eq:grad-m} 写出。
+\end{proof}
+
+定理~\ref{thm:local} 是局部的。它不保证一个序数对只对应一个点。第~\ref{sec:invert} 节计算一个完全确定的例子，第~\ref{sec:unique} 节说明全局二义从何而来、如何被第四个源去掉。
+
+\section{三源反演}
+\label{sec:invert}
+
+本节取 \(\lambda=1\)，
+\[
+S_0=(0,0),\qquad S_1=(6,0),\qquad S_2=(0,8).
+\]
+由命题~\ref{prop:triangle}，\(\abs{m_1}<6\)，\(\abs{m_2}<8\) 在非退化点成立。序数 \(m_1=0\) 与 \(m_2=0\) 分别是直线 \(x=3\) 与 \(y=4\)，交于 \((3,4)\)。该点到三源的距离都是 \(5\)，所以相位坐标的原点 \((m_1,m_2)=(0,0)\) 位于 \((3,4)\)。
+
+\begin{theorem}
+\label{thm:explicit}
+序数 \((m_1,m_2)=(-2,-4)\) 在本模型中只对应一个点 \(p=(6,8)\)。该点到 \(S_0,S_1,S_2\) 的距离是 \(10,8,6\)。
+\end{theorem}
+
+\begin{proof}
+设 \(r=\abs{p-S_0}\)，则
+\[
+\abs{p-S_1}=r-2,\qquad \abs{p-S_2}=r-4,
+\]
+并且 \(r>4\)。记 \(p=(x,y)\)。由
+\[
+(x-6)^2+y^2=(r-2)^2,\qquad x^2+y^2=r^2
+\]
+相减，得 \(r=3x-8\)。由
+\[
+x^2+(y-8)^2=(r-4)^2
+\]
+同样相减，得 \(r=2y-6\)。因此 \(3x-2y=2\)，即 \(y=(3x-2)/2\)。代入 \(x^2+y^2=r^2\)：
+\[
+x^2+\frac{(3x-2)^2}{4}=(3x-8)^2.
+\]
+乘以 \(4\) 并整理，
+\begin{equation}
+\label{eq:quad-x}
+23x^2-180x+252=0.
+\end{equation}
+判别式 \(180^2-4\cdot 23\cdot 252=9216=96^2\)，故
+\[
+x=\frac{180\pm 96}{46},
+\]
+即 \(x=6\) 或 \(x=42/23\)。
+
+若 \(x=6\)，则 \(r=10\)，\(y=8\)。三个距离是 \(10,8,6\)，差为 \(-2\) 与 \(-4\)。
+
+若 \(x=42/23\)，则 \(r=3\cdot 42/23-8=-58/23<0\)，与 \(r>4\) 矛盾。
+
+故只有 \(p=(6,8)\)。
+\end{proof}
+
+这个点落在两支双曲线的交点上。\(m_1=-2\) 以 \(S_0,S_1\) 为焦点，\(2a=2\)，中心 \((3,0)\)：
+\begin{equation}
+\label{eq:hyp1}
+(x-3)^2-\frac{y^2}{8}=1,\qquad x\ge 3.
+\end{equation}
+\(m_2=-4\) 以 \(S_0,S_2\) 为焦点，\(2a=4\)，中心 \((0,4)\)：
+\begin{equation}
+\label{eq:hyp2}
+\frac{(y-4)^2}{4}-\frac{x^2}{12}=1,\qquad y\ge 4.
+\end{equation}
+把 \((6,8)\) 代入，两边都等于 \(1\)。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.48,every node/.style={font=\small}]
+  \draw[gray!55,->] (-1.3,0) -- (10.6,0);
+  \draw[gray!55,->] (0,-1.6) -- (0,9.6);
+  \draw[blue,thick,domain=-1.45:1.78,samples=90]
+    plot ({3+cosh(\x)},{2.828427*sinh(\x)});
+  \draw[orange,thick,domain=-1.12:1.12,samples=90]
+    plot ({3.464102*sinh(\x)},{4+2*cosh(\x)});
+  \draw[blue!70,dashed] (3,-1.3) -- (3,9.3);
+  \draw[orange!80,dashed] (-1.1,4) -- (10.2,4);
+  \fill (0,0) circle (2.2pt) node[below left] {$S_0$};
+  \fill (6,0) circle (2.2pt) node[below] {$S_1$};
+  \fill (0,8) circle (2.2pt) node[above left] {$S_2$};
+  \fill (3,4) circle (1.8pt) node[below right] {$(0,0)$};
+  \fill (6,8) circle (2.2pt) node[above right] {$(-2,-4)$};
+\end{tikzpicture}
+\caption{三源坐标网的一个切片。蓝色实线是 \(m_1=-2\)，橙色实线是 \(m_2=-4\)，虚线是序数 \(0\)。两支实线交于 \((6,8)\)，两条虚线交于相位原点 \((3,4)\)。长度以波长为单位。}
+\label{fig:net}
+\end{figure}
+
+一般序数可以按同一办法消元。下面的次数估计不依赖 \((-2,-4)\) 这个特例。
+
+\begin{lemma}
+\label{lem:degree}
+设 \(S_0=(0,0)\)，\(S_1=(d,0)\)，\(d>0\)，\(S_2=(a,b)\) 且 \(b\neq 0\)。给定 \(\mu,\nu\in\R\)，方程组
+\[
+\abs{p-S_1}-\abs{p-S_0}=\mu,\qquad
+\abs{p-S_2}-\abs{p-S_0}=\nu
+\]
+的解 \(p\in\R^2\setminus\{S_0,S_1,S_2\}\) 至多有两个。
+\end{lemma}
+
+\begin{proof}
+设 \(\abs{\mu}<d\)，从而第一式的轨迹是非退化双曲线的一支，不含整条直线。记 \(r=\abs{p-S_0}>0\)，并要求 \(r+\mu>0\)，\(r+\nu>0\)。展开距离平方并减去 \(r^2\)，得到
+\begin{align*}
+x&=\frac{d^2-\mu^2-2\mu r}{2d},\\
+y&=\frac{-2ax+a^2+b^2-2\nu r-\nu^2}{2b}.
+\end{align*}
+于是 \(x\) 与 \(y\) 都是 \(r\) 的仿射函数。若系数使 \((x(r),y(r))\) 退化为一点，则 \(x^2+y^2-r^2\) 含 \(-r^2\)，不恒为零。若它是一条直线，这条直线也不能含于非退化双曲线，故该二次多项式仍不恒为零。因此至多两个根，每个正根至多给出一个 \((x,y)\)。
+\end{proof}
+
+基线垂直时可以写明系数。仍取 \(d=6\)，\(S_2=(0,8)\)，\(\mu=m_1\)，\(\nu=m_2\)，则
+\begin{equation}
+\label{eq:xy-of-r}
+x=\frac{-2m_1 r-m_1^2+36}{12},\qquad
+y=\frac{-2m_2 r-m_2^2+64}{16}.
+\end{equation}
+
+\begin{proposition}
+\label{prop:two-roots}
+序数 \((m_1,m_2)=(3,7)\) 的距离方程化成
+\begin{equation}
+\label{eq:two}
+4r^2-996r+1521=0,
+\end{equation}
+两根为
+\[
+r=\frac{249}{2}\pm 12\sqrt{105},
+\]
+都是正数。因此同一对序数对应两个不同的平面点。
+\end{proposition}
+
+\begin{proof}
+把 \(m_1=3\)，\(m_2=7\) 代入 \eqref{eq:xy-of-r}，得
+\[
+x=\frac{-2r+9}{4},\qquad y=\frac{-14r+15}{16}.
+\]
+由 \(x^2+y^2=r^2\)，乘以 \(256\)：
+\[
+16(-2r+9)^2+(-14r+15)^2=256r^2.
+\]
+展开后是 \(4r^2-996r+1521=0\)。判别式
+\[
+996^2-16\cdot 1521=967680=96^2\cdot 105,
+\]
+故 \(r=(996\pm 96\sqrt{105})/8\)，即所给表达式。又 \((12\sqrt{105})^2=15120<(249/2)^2\)，故 \(12\sqrt{105}<249/2\)，两根皆正且不相等。\(m_1\) 与 \(m_2\) 为正，故 \(r+m_i>0\)。平方之前的推导可逆：距离等于 \(r+m_i\) 而不是其相反数。两根给出的 \(x\) 不同，故两点不同，并且到 \(S_0\) 的距离为正，不与 \(S_0\) 重合；到 \(S_1,S_2\) 的距离 \(r+m_i\) 也为正，不与这两个源重合。
+\end{proof}
+
+命题~\ref{prop:two-roots} 说明：局部坐标定理并不提供全局单射。\((3,7)\) 在每个解的邻域里都是合格坐标，但两个邻域里的点共用同一对序数。下一节先固定「哪一个整数」，第~\ref{sec:unique} 节再固定「哪一个点」。
+
+\section{展开}
+\label{sec:unwrap}
+
+观测到的相位差是圆周上的一点，所以直接读到的是 \(m_i\bmod 1\)。展开是指选定一个实值代表。
+
+\begin{definition}[校准]
+\label{def:cal}
+校准数据是一个基点 \(p_*\in M\) 和实数 \(m_1(p_*),\ldots,m_n(p_*)\)，使它们模 \(1\) 等于该点的观测相位差除以 \(2\pi\)。
+\end{definition}
+
+\begin{theorem}
+\label{thm:exact}
+在球面波模型中，\eqref{eq:mi-sphere} 给出的 \(m_i\) 是 \(\R^2\setminus\{S_0,S_i\}\) 上的单值光滑函数，故 \(\omega_i=\dd m_i\) 正合。设校准值等于这个函数在 \(p_*\) 的值。则对任意 \(p\) 与任意一条位于 \(\R^2\setminus\{S_0,S_i\}\) 内、从 \(p_*\) 到 \(p\) 的分段光滑路径 \(\gamma\)，
+\begin{equation}
+\label{eq:unwrap}
+m_i(p)=m_i(p_*)+\frac{1}{2\pi}\int_{\gamma}(\alpha_i-\alpha_0).
+\end{equation}
+右端与 \(\gamma\) 的选取无关。
+\end{theorem}
+
+\begin{proof}
+\(\abs{p-S_i}\) 在 \(\R^2\setminus\{S_i\}\) 上光滑，故 \(m_i\) 在去掉两个源点后光滑，并且是 \(\omega_i\) 的全局原函数。路径积分等于端点值之差。
+\end{proof}
+
+定理~\ref{thm:exact} 把「沿路数条纹」从操作规则变成正合性。球面波的相位是径向的，环绕源点一圈后半径回到原值，序数的增量是 \(0\)，而不是 \(1\)。整数歧义不是这条路径的单值障碍，而是校准常数：观测只固定 \(m_i\bmod 1\)。
+
+\begin{proposition}
+\label{prop:finite}
+固定观测小数之后，满足 \(\abs{m_i}<D_i/\lambda\) 的整数提升只有有限个。若 \(D_i\le\lambda/2\)，则至多一个。若一条连续展开在某处使 \(\abs{m_i}\) 越过 \(D_i/\lambda\)，则该校准与球面波模型不相容。
+\end{proposition}
+
+\begin{proof}
+可取的序数落在有界开区间 \((-D_i/\lambda,D_i/\lambda)\) 内。同一小数类中相邻两点相距 \(1\)，有界区间只含有限个。区间长度是 \(2D_i/\lambda\)。当 \(D_i\le\lambda/2\) 时，这个长度不超过 \(1\)，开区间内至多一个代表。越过上界的函数不能等于 \eqref{eq:mi-sphere}。
+\end{proof}
+
+因此展开的规则是：在一个校准点读入整数，然后沿任意不穿过源点的路径积分 \(\omega_i\)。路径无关。三角形不等式检查这个整数是否选错。
+
+\begin{remark}
+公理~\ref{ax:obs} 使用相位，而不只使用强度。强度相同的相位可以差一个符号，连续追踪时 \(\dd m_i\) 的符号会丢失。相位观测保留这个符号。全息或外差干涉提供的就是这种圆周值，而不是单独的 \(\cos\)。
+\end{remark}
+
+\begin{remark}
+\label{rem:monodromy}
+正合性用了球面波相位的全局原函数。抽象时间几何里的 \(\omega_i\) 只保证局部正合。若底流形不是单连通的，\(\int\omega_i\) 可以在闭路上取整数周期，展开依赖路径的同伦类。圆柱上沿圆周方向的等速相位给出这种例子，但它的等值线不是球面波的双曲线。本稿的模型定理不断言那一种周期为零。
+\end{remark}
+
+\section{冗余源}
+\label{sec:unique}
+
+两个序数至多留下两个点。第三个序数是约束，不是新的自由坐标。先看最干净的二义：三个源共线时，镜像点不可区分。
+
+\begin{theorem}
+\label{thm:mirror}
+设 \(S_0,S_1,S_2\) 落在同一条直线 \(L\) 上，\(p\notin L\)，\(p^*\) 是 \(p\) 关于 \(L\) 的反射。则
+\[
+m_1(p)=m_1(p^*),\qquad m_2(p)=m_2(p^*).
+\]
+若 \(S_3\notin L\)，则 \(m_3(p)\neq m_3(p^*)\)。
+\end{theorem}
+
+\begin{proof}
+反射保持到 \(L\) 上每一点的距离，故 \(p\) 与 \(p^*\) 到 \(S_0,S_1,S_2\) 的距离相同，序数相同。若 \(S_3\notin L\)，则 \(\abs{p-S_3}\neq\abs{p^*-S_3}\)。又 \(\abs{p-S_0}=\abs{p^*-S_0}\)，所以
+\[
+m_3(p)-m_3(p^*)=\frac{\abs{p-S_3}-\abs{p^*-S_3}}{\lambda}\neq 0.
+\]
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.62,every node/.style={font=\small}]
+  \draw[gray!70] (-0.6,0) -- (8.2,0) node[right] {$L$};
+  \fill (0,0) circle (2pt) node[below] {$S_0$};
+  \fill (3,0) circle (2pt) node[below] {$S_1$};
+  \fill (5,0) circle (2pt) node[below] {$S_2$};
+  \fill (0,4) circle (2pt) node[above] {$S_3$};
+  \fill (1.5,2) circle (2pt) node[right] {$p$};
+  \fill (1.5,-2) circle (2pt) node[right] {$p^*$};
+  \draw[dashed,gray] (1.5,2) -- (1.5,-2);
+\end{tikzpicture}
+\caption{三源共线时，\(p\) 与镜像 \(p^*\) 的前两个序数相同。\(S_3\) 离开直线 \(L\) 后，第三个序数不同。图为示意，比例与后文例子一致。}
+\label{fig:mirror}
+\end{figure}
+
+一个完全算得出的例子是 \(S_0=(0,0)\)，\(S_1=(6,0)\)，\(S_2=(10,0)\)，\(p=(3,4)\)，\(p^*=(3,-4)\)。则 \(m_1=0\)，\(m_2=\sqrt{65}-5\)。取 \(S_3=(0,8)\)，得到 \(m_3(p)=0\)，而
+\[
+m_3(p^*)=3\sqrt{17}-5\neq 0.
+\]
+
+共线不是唯一的二义来源。命题~\ref{prop:two-roots} 在源不共线时仍给出两个点。分离它们不需要把源摆成特殊位置，只需要第四个源别落在一条由这两个点决定的双曲线上。
+
+\begin{lemma}
+\label{lem:separate}
+设 \(P,Q\in\R^n\)，\(P\neq Q\)，\(S_0\in\R^n\)，并令
+\[
+c=\abs{P-S_0}-\abs{Q-S_0}.
+\]
+对 \(S\in\R^n\setminus\{P,Q\}\)，
+\[
+\bigl(\abs{P-S}-\abs{P-S_0}\bigr)
+=
+\bigl(\abs{Q-S}-\abs{Q-S_0}\bigr)
+\]
+当且仅当 \(\abs{P-S}-\abs{Q-S}=c\)。满足该式的 \(S\) 组成以 \(P,Q\) 为焦点、距离差为 \(c\) 的二次轨迹。\(n=2\) 时它是双曲线；\(c=0\) 时退化为 \(P\) 与 \(Q\) 的中垂超平面。
+\end{lemma}
+
+\begin{proof}
+移项即得 \(\abs{P-S}-\abs{Q-S}=c\)。这是所述二次轨迹的定义。\(c=0\) 时是到 \(P\) 与 \(Q\) 等距的点。
+\end{proof}
+
+\begin{theorem}
+\label{thm:redundant}
+在二维球面波模型中，设 \(S_0,S_1,S_2\) 不共线。对满足 \(\abs{\mu}<D_1/\lambda\) 的序数，任意一对 \((\mu,\nu)\) 至多有两个实现点。若它恰有两个实现点 \(P,Q\)，而第四个波源 \(S_3\) 不在引理~\ref{lem:separate} 为这两点所定的双曲线上，则 \(m_3(P)\neq m_3(Q)\)。在这一条件下，方程组
+\[
+m_1(p)=\mu,\qquad m_2(p)=\nu,\qquad m_3(p)=\rho
+\]
+至多有一个解。
+\end{theorem}
+
+\begin{proof}
+平移、旋转可使 \(S_0\) 为原点、\(S_1\) 落在正横轴上。不共线意味着引理~\ref{lem:degree} 中的 \(b\neq 0\)。把该引理用于距离差 \(\lambda\mu,\lambda\nu\)：条件 \(\abs{\lambda\mu}<D_1\) 就是 \(\abs{\mu}<D_1/\lambda\)。故至多两个实现点。引理~\ref{lem:separate} 说明 \(S_3\) 离开相应双曲线之后，\(P\) 与 \(Q\) 的第三个序数不同，观测值 \(\rho\) 至多与其中一个相符。实现点少于两个时，解同样不超过一个。
+\end{proof}
+
+分离引理也覆盖镜像对：此时 \(c=0\)，轨迹退化成直线 \(L\)，离开 \(L\) 的源把 \(p\) 与 \(p^*\) 分开。次数估计需要源不共线，所以镜像二义由定理~\ref{thm:mirror} 单独写出，不并入定理~\ref{thm:redundant}。二维时间几何的全局读法于是是：两个序数给出局部坐标；源不共线时它们至多给出两个候选点；校准固定整数；第四个源的序数从两个候选点中留下至多一个。
+
+\section{序数坐标中的度规}
+\label{sec:metric}
+
+在非退化点，序数微分可以换成欧氏长度。设 \(A(p)\) 是以 \((u_i(p)-u_0(p))^{\mathsf T}\) 为行的 \(n\times n\) 矩阵，并设 \(A(p)\) 可逆。由 \eqref{eq:grad-m}，
+\[
+\frac{\partial(m_1,\ldots,m_n)}{\partial(x_1,\ldots,x_n)}=\frac{1}{\lambda}A.
+\]
+
+\begin{theorem}
+\label{thm:metric}
+在 \(A\) 可逆的点，
+\begin{equation}
+\label{eq:metric}
+\dd s^2
+=
+\lambda^2\,
+\dd m^{\mathsf T}\,(AA^{\mathsf T})^{-1}\,\dd m.
+\end{equation}
+平面波情形 \(A\) 为常矩阵，\eqref{eq:metric} 的系数是常数。球面波情形系数随 \(u_i(p)\) 变化。
+\end{theorem}
+
+\begin{proof}
+\(\dd x=\lambda A^{-1}\dd m\)，故
+\[
+\abs{\dd x}^2
+=
+\lambda^2\,\abs{A^{-1}\dd m}^2
+=
+\lambda^2\,\dd m^{\mathsf T}(A^{-1})^{\mathsf T}A^{-1}\dd m.
+\]
+\((A^{-1})^{\mathsf T}A^{-1}=(AA^{\mathsf T})^{-1}\)。平面波的单位向量是常向量。
+\end{proof}
+
+\color{blue}
+\begin{theorem}[曲率来自波前弯曲]
+\label{thm:wavefront}
+在第~\ref{sec:models} 节的两个模型里，\(g\) 是欧氏度量，其曲率张量为零。平面波的波前是直线，法向为常向量，\(A\) 为常矩阵，\eqref{eq:metric} 的系数是常数，序数坐标里的克里斯托费尔符号为零。球面波的波前是圆。在 \(p\neq S_i\) 处，
+\[
+D u_i(v)=\frac{v-u_i(p)\,(u_i(p)\cdot v)}{\abs{p-S_i}}.
+\]
+切于波前的方向上，这个导数是乘以波前曲率 \(1/\abs{p-S_i}\)。因此 \(u_i\) 随点改变，\(A\) 随点改变，\eqref{eq:metric} 的系数随点改变。序数坐标里的克里斯托费尔符号由这些系数的导数组成，因而来自波前曲率。源 \(S_i\) 决定圆心，从而决定每一点的法向和波前曲率。把这些符号代回曲率张量，结果仍是零。
+\end{theorem}
+
+\begin{proof}
+两个模型都把 \(g\) 取为欧氏平面开集上的度量，曲率张量为零。\eqref{eq:metric} 是同一段欧氏长度在序数坐标 \(m\) 里的写法。曲率张量不随坐标改变，故 \(A\) 随点变化时它仍是零。
+
+波前是相位的等值线。平面波的等值线是直线，法向 \(k_i\) 为常向量，故 \(A\) 为常矩阵。记 \(G=\lambda^{2}(AA^{\mathsf T})^{-1}\)。\(G\) 为常矩阵时，
+\[
+\Gamma_{i,jk}=\frac12\bigl(\partial_j G_{ik}+\partial_k G_{ij}-\partial_i G_{jk}\bigr)
+\]
+的各导数为零，序数坐标里的克里斯托费尔符号为零。
+
+球面波的等值线是圆 \(u_i(p)=(p-S_i)/\abs{p-S_i}\)。对切向量 \(v\)，
+\[
+D u_i(v)=\frac{v-u_i(u_i\cdot v)}{\abs{p-S_i}},
+\]
+沿法向的本征值是 \(0\)，切于波前的本征值是 \(1/\abs{p-S_i}\)，即该圆的曲率。因此 \(u_i\) 不是常向量，\(A\) 不是常矩阵，\(G\) 随点变化。\(\Gamma_{i,jk}\) 由 \(G\) 的导数组成，\(G\) 的导数由 \(A\) 的导数组成，\(A\) 的导数由 \(Du_i-Du_0\) 组成。源的位置 \(S_i\) 是这些圆的圆心，故它决定 \(\abs{p-S_i}\) 与 \(u_i(p)\)。这些符号代回曲率张量时，得到的仍是欧氏度量的曲率张量，即为零。
+\end{proof}
+
+\color{black}
+把定理用到第~\ref{sec:invert} 节的两个点上，可以得到完全显式的系数。
+
+\begin{proposition}
+\label{prop:metric-pts}
+\(\lambda=1\) 时，在 \(p=(6,8)\)，
+\begin{equation}
+\label{eq:g68}
+\dd s^2
+=
+5\,\dd m_1^2
++
+5\,\dd m_1\,\dd m_2
++
+\frac52\,\dd m_2^2.
+\end{equation}
+在相位原点 \((3,4)\)，
+\begin{equation}
+\label{eq:g34}
+\dd s^2
+=
+\frac{25}{36}\,\dd m_1^2
++
+\frac{25}{64}\,\dd m_2^2.
+\end{equation}
+后一式没有交叉项：两族序数为 \(0\) 的条纹在该点正交。
+\end{proposition}
+
+\begin{proof}
+在 \((6,8)\)，三个单位向量是
+\[
+u_0=\Bigl(\frac35,\frac45\Bigr),\quad
+u_1=(0,1),\quad
+u_2=(1,0).
+\]
+故
+\[
+A=
+\begin{pmatrix}
+-3/5&1/5\\
+2/5&-4/5
+\end{pmatrix}.
+\]
+计算得
+\[
+AA^{\mathsf T}
+=
+\begin{pmatrix}
+2/5&-2/5\\
+-2/5&4/5
+\end{pmatrix},
+\qquad
+\det(AA^{\mathsf T})=\frac{4}{25},
+\]
+\[
+(AA^{\mathsf T})^{-1}
+=
+\begin{pmatrix}
+5&5/2\\
+5/2&5/2
+\end{pmatrix}.
+\]
+二次型 \(5\,\dd m_1^2+2\cdot(5/2)\,\dd m_1\dd m_2+(5/2)\,\dd m_2^2\) 就是 \eqref{eq:g68}。
+
+在 \((3,4)\)，\(u_0=(3/5,4/5)\)，\(u_1=(-3/5,4/5)\)，\(u_2=(3/5,-4/5)\)，故
+\[
+A=
+\begin{pmatrix}
+-6/5&0\\
+0&-8/5
+\end{pmatrix}.
+\]
+于是 \(\dd x=-(5/6)\dd m_1\)，\(\dd y=-(5/8)\dd m_2\)，平方相加得 \eqref{eq:g34}。梯度 \(\nabla m_1=(-6/5,0)\) 与 \(\nabla m_2=(0,-8/5)\) 正交，交叉项为零。
+\end{proof}
+
+相邻整纹的间距是 \(1/\abs{\nabla m_i}\)。在 \((3,4)\)，\(m_1\) 的间距是 \(5/6\) 个波长；在 \((6,8)\)，
+\[
+\abs{\nabla m_1}=\frac{\sqrt{10}}{5},
+\]
+间距是 \(\sqrt{10}/2\) 个波长。同一套整数序数在平面上疏密不同，因为坐标网是双曲的。平面波模型里 \(A\) 不变，间距也不变。
+
+\section{差分滑尺}
+\label{sec:slide}
+
+平面波时间图沿一条直线的限制，就是一把均匀刻尺。两把这样的尺相干，是指它们的刻度来自同一波长标准，相对相位不随时间漂移。沿这条直线，两把尺的比较是序数差。下文把这个比较称为差分滑尺。
+
+\begin{definition}[差分滑尺]
+\label{def:slide}
+设直线上有两把相干刻尺，间距为 \(\lambda\) 与 \(\lambda'\)，序数
+\[
+m(x)=\frac{x}{\lambda},\qquad m'(x)=\frac{x}{\lambda'}.
+\]
+滑尺的一次读数是平移之后的差 \(m-m'\)。\(\lambda=\lambda'\) 时，读数退化为同一把尺上两个端点的序数差 \(\Delta m=\Delta x/\lambda\)。
+\end{definition}
+
+圆周率用这把尺来读，要把圆弧先铺到直线上。球面波的相位只依赖半径，沿圆周走一圈不增加 \(m_i\)。增加的是平面波尺上的弧长序数。
+
+\begin{theorem}
+\label{thm:pi}
+设直径段与绕该直径的圆周一周所展开的直线段，用同一间距 \(\lambda\) 的差分滑尺测量，序数差分别为 \(\Delta m_D\) 与 \(\Delta m_C\)。若 \(\Delta m_D\neq 0\)，则
+\begin{equation}
+\label{eq:pi}
+\pi=\frac{\Delta m_C}{\Delta m_D}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+平面波序数沿滑尺满足 \(\Delta m=\Delta x/\lambda\)。两段用同一 \(\lambda\)，故
+\[
+\frac{\Delta m_C}{\Delta m_D}=\frac{C/\lambda}{D/\lambda}=\frac{C}{D}.
+\]
+右端是圆周长与直径之比。
+\end{proof}
+
+定理~\ref{thm:pi} 把 \(\pi\) 写成两个时间坐标的比。整数部分是展开路径上数到的整条纹，小数部分是不足一个波长的剩余序数。这就是第~\ref{sec:unwrap} 节的展开，用在一维仿射图上。
+
+\color{blue}
+\section{球面波的次数与实根分类}
+\label{v12:sph}
+
+取参考源 \(S_0=0\)，其余源为 \(S_1,\ldots,S_n\in\R^n\)。序数差写成距离差 \(\mu_i=\lambda m_i\)。容许点是同时满足
+\[
+\abs{p-S_i}=\abs{p}+\mu_i,\qquad i=1,\ldots,n
+\]
+的 \(p\)。记 \(r=\abs{p}\)。
+
+\begin{lemma}[线性化]
+\label{v12:sphlin}
+容许点满足 \(r=\abs{p}\)，以及
+\begin{equation}
+\label{v12:sphL}
+2\bigl(p\cdot S_i+\mu_i r\bigr)=\abs{S_i}^{2}-\mu_i^{2},\qquad i=1,\ldots,n.
+\end{equation}
+反过来，若 \eqref{v12:sphL} 成立，\(r=\abs{p}\)，并且 \(r\ge 0\)、\(r+\mu_i\ge 0\)，则 \(p\) 是容许点。
+\end{lemma}
+
+\begin{proof}
+平方 \(\abs{p-S_i}^{2}=(r+\mu_i)^{2}\)，用 \(\abs{p}^{2}=r^{2}\) 化简，得到 \eqref{v12:sphL}。反方向：由 \eqref{v12:sphL} 与 \(r=\abs{p}\) 得 \(\abs{p-S_i}^{2}=(r+\mu_i)^{2}\)。再要求 \(r\ge 0\) 且 \(r+\mu_i\ge 0\)，开方就得到 \(\abs{p-S_i}=r+\mu_i\)。
+\end{proof}
+
+\begin{theorem}[次数]
+\label{v12:sphdeg}
+设 \((S_i,\mu_i)\)（\(i=1,\ldots,n\)）在 \(\R^{n+1}\) 中线性无关。\(S_1,\ldots,S_n\) 在 \(\R^n\) 中线性无关时，这一条必然成立。则：
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \eqref{v12:sphL} 的解集是 \(\R^{n+1}\) 中的一条直线 \(\ell(t)=X_0+tV\)，\(V=(d,e)\)，\(X_0=(p_0,r_0)\)。
+\item 令 \(q(p,r)=r^{2}-\abs{p}^{2}\)。则 \(q(\ell(t))=At^{2}+2Bt+C\)，其中
+\[
+A=e^{2}-\abs{d}^{2},\qquad B=r_0 e-p_0\cdot d,\qquad C=r_0^{2}-\abs{p_0}^{2}.
+\]
+\(A=q(V)\)。
+\item 令 \(I=\{t:r(t)\ge 0,\ r(t)+\mu_i\ge 0\ \text{对一切}\ i\}\)。\(I\) 是若干半直线的交，因而是一个区间。若 \((A,B,C)\neq(0,0,0)\)，容许点至多两个，恰是 \(q(\ell(t))=0\) 的根中落在 \(I\) 里的那些。若 \(A=B=C=0\)，整条直线落在锥面 \(\{q=0\}\) 上，容许集是这条直线落在 \(I\) 里的那一段。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\eqref{v12:sphL} 是 \(n\) 个线性方程、\(n+1\) 个未知数。系数行是 \((S_i,\mu_i)\) 的倍数，秩为 \(n\)，解集是直线。把 \(p(t)=p_0+td\)、\(r(t)=r_0+te\) 代入 \(q\)，二次项、一次项与常数项就是 \(A\)、\(2B\) 与 \(C\)。二次式不恒为零时至多两个根，每个容许点对应其中一个落在 \(I\) 里的根。
+\end{proof}
+
+\(q\) 是 \(\R^{1,n}\) 上符号为 \((1,n)\) 的二次型。锥面 \(\{q=0\}\) 是光锥。\(A=q(V)\) 只判定直线的方向：\(A>0\) 类时，\(A<0\) 类空，\(A=0\) 类光。交点个数还要看直线相对锥面的位置。
+
+\begin{theorem}[实根分类]
+\label{v12:sphclass}
+记 \(\Delta=B^{2}-AC\)。\(At^{2}+2Bt+C=0\) 的实根个数是：
+\begin{center}
+\begin{tabular}{ll}
+\hline
+条件 & 实根个数 \\
+\hline
+\(A\neq 0\)，\(\Delta>0\) & \(2\) \\
+\(A\neq 0\)，\(\Delta=0\) & \(1\)（重根） \\
+\(A\neq 0\)，\(\Delta<0\) & \(0\) \\
+\(A=0\)，\(B\neq 0\) & \(1\) \\
+\(A=0\)，\(B=0\)，\(C\neq 0\) & \(0\) \\
+\(A=B=C=0\) & 整条直线在锥面上 \\
+\hline
+\end{tabular}
+\end{center}
+容许点是这些根里落在 \(I\) 中的那些。实根个数不能代替容许性。
+\end{theorem}
+
+\begin{proof}
+\(A\neq 0\) 时判别式是 \(4\Delta\)。\(A=0\)、\(B\neq 0\) 时方程是一次的。\(A=B=0\) 时，\(C\neq 0\) 没有根，\(C=0\) 则 \(q\) 沿整条直线为零。
+\end{proof}
+
+\begin{corollary}[三维]
+\label{v12:sph3}
+在 \(\R^{3}\) 中，若 \(S_1,S_2,S_3\) 线性无关，即 \(S_0,\ldots,S_3\) 不共面，则在定理~\ref{v12:sphdeg}（iii）的前一种情形下，容许点至多两个。这是三维的四源定位。
+\end{corollary}
+
+\begin{proof}
+四个点不共面时，\(S_1,S_2,S_3\) 线性无关，定理~\ref{v12:sphdeg} 的假设成立。
+\end{proof}
+
+\begin{corollary}[二维]
+\label{v12:sph2}
+\(n=2\) 且 \(S_1,S_2\) 不共线时，定理~\ref{v12:sphdeg} 给出引理~\ref{lem:degree} 的次数：容许点至多两个。定理~\ref{thm:explicit} 是其中一次：两个实根里只有 \(r=10\) 落在 \(I\) 里，容许点是 \((6,8)\)。
+\end{corollary}
+
+\begin{proposition}[共面源与镜像]
+\label{v12:sphmirror}
+若 \(S_0,\ldots,S_n\) 落在一个仿射超平面 \(H\) 内，则关于 \(H\) 的反射保持到每个源的距离，容许集在这个反射下不变。此时 \((S_i,\mu_i)\) 可以线性相关，\eqref{v12:sphL} 的秩可以小于 \(n\)，解集不必是有限点集。三维中，三个源共面时，解集一般是一条曲线；不在该平面上的第四个源把镜像分开。这是定理~\ref{thm:mirror} 与定理~\ref{thm:redundant} 在三维的对应。
+\end{proposition}
+
+\begin{proof}
+反射保持 \(H\) 上每一点到平面外一点的距离，序数差不变。源向量落在一个真子空间里时，线性方程组的秩低于未知数个数减一，解集的维数高于 \(1\)，与锥面的交一般是曲线。离开该平面的源到一点和到它的镜像距离不同，除非这一点就在平面上。新的序数差因此只容许一对镜像中的一个。
+\end{proof}
+
+\begin{remark}
+\label{v12:sphex}
+一次可手算的三维例子。取 \(\lambda=1\)，\(S_1=(6,0,0)\)，\(S_2=(0,8,0)\)，\(S_3=(0,0,8)\)，\((\mu_1,\mu_2,\mu_3)=(-2,-4,-6)\)。\eqref{v12:sphL} 给出
+\[
+x=\frac{r+8}{3},\qquad y=\frac{r+6}{2},\qquad z=\frac{3r+7}{4}.
+\]
+代入 \(x^{2}+y^{2}+z^{2}=r^{2}\)，乘以 \(144\)，得 \(11r^{2}-1066r-2761=0\)。判别式 \(1066^{2}+4\cdot 11\cdot 2761=144\cdot 8735>0\)，两个实根是
+\[
+r_{\pm}=\frac{533\pm 6\sqrt{8735}}{11},
+\]
+\(r_{+}\approx 99.4334\)，\(r_{-}\approx -2.5243\)。\(r_{+}\) 给出
+\[
+p\approx(35.8111,\ 52.7167,\ 76.3250),
+\]
+并且 \(\abs{p-S_1}=r_{+}-2\)，\(r_{+}+\mu_i>0\)。\(r_{-}\) 被 \(r\ge 0\) 滤掉。同一条直线上有两个实根，容许点只有一个。
+\end{remark}
+
+\color{black}
+\section{几何部分的边界}
+\label{sec:scope}
+
+时间几何在本稿中的边界可以一次说清。
+
+已经成立的是：定义~\ref{def:tg}；平面波与球面波两个模型；局部微分同胚；源不共线时三源方程的次数不超过 \(2\)；球面波序数的正合性与校准；共线镜像；冗余源在对应双曲线之外的分离；序数坐标中的度规公式 \eqref{eq:metric}；以及差分滑尺把圆周率读成两个序数差之比，即定理~\ref{thm:pi}。
+
+\color{blue}尚未作为定理写下的是：\(\omega_i\) 在一般底流形上的周期；以及相位只以强度出现时的符号恢复。注~\ref{rem:monodromy} 只指出周期可以不为零，没有做分类。定理~\ref{thm:wavefront} 写下两个模型里波前与曲率的关系：底流形上 \(g\) 的曲率张量为零；球面波在序数坐标里的克里斯托费尔符号来自波前曲率 \(1/\abs{p-S_i}\)。定理~\ref{v12:sphdeg} 与定理~\ref{v12:sphclass} 把球面波的次数与实根分类写到任意维。\color{black}
+
+本稿中的干涉都是波源共点的干涉。各波源是同一只钟的出口，共用一个时间原点；球面波模型里的源可以占据不同的空间位置，时间原点仍是这一个。波源之间的常数相位错开，由定理~\ref{thm:phase} 等效于时间推移：错开量除以频率就是参数变换所对应的时长。各源的时间原点按这些时长对齐之后，干涉仍按共点的情形来读。
+
+与已有理论的关系也应当放在明处。雷达坐标用一只钟的往返光程定义事件的时间与距离\cite{synge1921,perlick2007}。时间几何用多只彼此相干的钟，并且把每只钟的出口当作一根轴，观测的是它们之间的干涉，而不是单一世界线上的雷达往返。双曲定位求解的是同一类距离差方程\cite{chan1994}，全球定位系统中的时间差定位也是\cite{hofmann2001}。那些工作把方程当作估计算法。本稿把方程的解空间当作几何的坐标域，并把度规写成序数的二次型。算法文献中的多余根，在这里是时间图不是单射的几何事实，由定理~\ref{thm:redundant} 用一个冗余轴去掉。
+
+\part{时间代数}
+
+\section{时间代数}
+\label{sec:algebra}
+
+时间几何用相干波源给空间点读数。时间代数用质数钟给整数读数。两套结构共用同一条规则：直接看到的是若干只钟的相位，数是这些相位的干涉。
+
+质数钟有两种安置，对应两类数论问题。乘法问题把钟放在正整数的乘法群上，第 \(p\) 只钟的频率是 \(\log p\)。加法问题把钟放在圆周 \(\R/\Z\) 上，第 \(p\) 只钟的频率是 \(p\) 自己。下面四条定理分别是：叠加的唯一性，筛法里的相消，加法问题的干涉累积映射，以及局部相位合成一个整数。
+
+\subsection{频率 \(\log p\)}
+
+\begin{theorem}
+\label{thm:fta}
+设 \(n\) 为正整数。存在唯一的一族非负整数 \((v_p(n))_p\)，只对有限个质数取非零值，使得
+\begin{equation}
+\label{eq:fta}
+n=\prod_p p^{v_p(n)}.
+\end{equation}
+因此在正实数的加法群上，
+\begin{equation}
+\label{eq:freq}
+\log n=\sum_p v_p(n)\,\log p.
+\end{equation}
+\(v_p(n)\) 是质数钟 \(p\) 在 \(n\) 上的序数，\(\log p\) 是它的频率。
+\end{theorem}
+
+\begin{proof}
+先证存在。\(n=1\) 时所有序数为 \(0\)。设 \(n>1\)，并对小于 \(n\) 的正整数成立。若 \(n\) 为质数，则 \(v_n(n)=1\)，其余为 \(0\)。若 \(n=ab\) 且 \(1<a,b<n\)，把两边的归纳分解乘起来即可。
+
+再证唯一。若质数 \(p\) 整除 \(ab\) 但不整除 \(a\)，则 \(\gcd(p,a)=1\)，故有整数 \(x,y\) 使 \(px+ay=1\)，从而 \(b=pxb+ayb\) 被 \(p\) 整除。设 \eqref{eq:fta} 有两种分解。取左边出现的一个质数 \(p\)，它整除右边的乘积，故等于右边的某个质因子。约去 \(p\)，对 \(n\) 归纳，两边的指数一致。取对数得到 \eqref{eq:freq}。
+\end{proof}
+
+\eqref{eq:freq} 是有限和。每个正整数是质数频率的一个整数振幅叠加，而且这种叠加只有一种。序数为零的钟不出现，所以和是有限的。
+
+\subsection{筛法是相消}
+
+周期为 \(p\) 的钟在整数点上的平均，能听出 \(p\) 是否整除这个点。
+
+\begin{proposition}
+\label{prop:local}
+对质数 \(p\) 与整数 \(n\)，
+\begin{equation}
+\label{eq:local}
+\mathbf{1}_{p\mid n}
+=
+\frac{1}{p}\sum_{a=0}^{p-1}e^{2\pi i an/p}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\(p\) 整除 \(n\) 时每一项都是 \(1\)，平均为 \(1\)。否则 \(e^{2\pi i n/p}\) 是非平凡的 \(p\) 次单位根，它的各次幂之和为 \(0\)。
+\end{proof}
+
+\begin{proposition}
+\label{prop:sieve}
+设 \(y\ge 2\)，\(P=\prod_{p\le y}p\)。则
+\begin{equation}
+\label{eq:sieve}
+\sum_{d\mid\gcd(n,P)}\mu(d)
+=
+\prod_{p\le y}\bigl(1-\mathbf{1}_{p\mid n}\bigr).
+\end{equation}
+左端等于 \(1\) 当且仅当 \(n\) 没有小于等于 \(y\) 的质因子，否则等于 \(0\)。
+\end{proposition}
+
+\begin{proof}
+\(\mu\) 在无平方因子数上取 \((-1)^{k}\)，在有平方因子时取 \(0\)。因式分解后，左边的和是
+\[
+\prod_{p\mid\gcd(n,P)}(1-1),
+\]
+没有这样的 \(p\) 时为空乘积 \(1\)。右边逐项展开是同一个乘积：\(p\le y\) 且 \(p\) 不整除 \(n\) 的因子贡献 \(1\)，整除的因子贡献 \(0\)。
+\end{proof}
+
+把 \eqref{eq:local} 代入 \eqref{eq:sieve}，筛法就变成一组周期分别为各质数的波的乘积。某个质数整除 \(n\) 时，对应的因子是 \(0\)，这一项相消。幸存的 \(n\) 是与所有 \(p\le y\) 的钟都不同相的那些点。
+
+\subsection{加法问题是干涉累积映射}
+
+这里频率取质数本身。设 \(\mathcal P\) 是有限质数集，
+\begin{equation}
+\label{eq:S}
+S(\alpha)=\sum_{p\in\mathcal P}e^{2\pi i p\alpha},\qquad \alpha\in\R/\Z.
+\end{equation}
+\(S\) 是这些质数钟在圆周上的叠加。
+
+\begin{theorem}
+\label{thm:goldbach}
+对任意整数 \(N\)，
+\begin{equation}
+\label{eq:goldbach}
+\int_0^1 S(\alpha)^2 e^{-2\pi i N\alpha}\,\dd\alpha
+=
+\#\{(p,q)\in\mathcal P\times\mathcal P:p+q=N\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+展开平方，积分变成
+\[
+\sum_{p\in\mathcal P}\sum_{q\in\mathcal P}
+\int_0^1 e^{2\pi i(p+q-N)\alpha}\,\dd\alpha.
+\]
+被积函数在整数上的积分为 \(1\)，在非零整数上的积分为 \(0\)。故只保留 \(p+q=N\) 的项。
+\end{proof}
+
+\begin{corollary}
+\label{cor:twin}
+对任意整数 \(h\)，
+\begin{equation}
+\label{eq:twin}
+\int_0^1 S(\alpha)\,\overline{S(\alpha)}\,e^{-2\pi i h\alpha}\,\dd\alpha
+=
+\#\{(p,q)\in\mathcal P\times\mathcal P:p-q=h\}.
+\end{equation}
+\(h=2\) 时，右端数的是 \(\mathcal P\) 中的孪生质数对。
+\end{corollary}
+
+\begin{proof}
+\(\overline{S(\alpha)}=\sum_{q\in\mathcal P}e^{-2\pi i q\alpha}\)。同一正交性留下 \(p-q=h\)。
+\end{proof}
+
+定理~\ref{thm:goldbach} 与推论~\ref{cor:twin} 是恒等式。它们把哥德巴赫方程和孪生质数写成 \(S\) 的傅里叶系数。估计这些积分，是圆法要做的分析\cite{hardy1923}。本稿证明的是等号本身：解的个数就是质数频率的干涉读数。
+
+\subsection{局部相位合成整数}
+
+几何里，校准把圆周上的相位抬成实数序数。代数里，每只质数钟先只给出模 \(p\) 的剩余。中国剩余定理说，互素的钟可以合成一只更长的钟。
+
+\begin{theorem}
+\label{thm:crt}
+设 \(m,n\) 为互素的正整数。映射
+\[
+\Z/mn\Z\to\Z/m\Z\times\Z/n\Z,
+\qquad
+a\bmod mn\mapsto(a\bmod m,\,a\bmod n)
+\]
+是环同构。因此任意一对剩余 \((b\bmod m,\,c\bmod n)\) 恰有一个模 \(mn\) 的共同提升。
+\end{theorem}
+
+\begin{proof}
+核是同时被 \(m\) 与 \(n\) 整除的类。\(m,n\) 互素，故核是 \(mn\Z/mn\Z\)，映射单。两边都是 \(mn\) 个元素，故双射。存在 \(x,y\) 使 \(mx+ny=1\)，则 \(c\,mx+b\,ny\) 同时提升 \(b\) 与 \(c\)。
+\end{proof}
+
+有限个互素模的情形由归纳得到。算术基本定理把模 \(n\) 的钟拆成它的质幂因子之后，定理~\ref{thm:crt} 再把这些质数钟的相位合成回去。局部序数是剩余类，全局序数是整数。这与定理~\ref{thm:exact} 的分工相同：小数来自直接观测，整数来自提升，提升的结果不依赖把哪一只钟放在前面。
+
+\subsection{生成函数}
+
+\begin{theorem}
+\label{thm:euler}
+设 \(s\) 为实部大于 \(1\) 的复数。则
+\begin{equation}
+\label{eq:euler}
+\zeta(s)=\sum_{n=1}^{\infty}n^{-s}=\prod_p\bigl(1-p^{-s}\bigr)^{-1},
+\end{equation}
+并且
+\begin{equation}
+\label{eq:lambda}
+-\frac{\zeta'(s)}{\zeta(s)}=\sum_{n=1}^{\infty}\Lambda(n)\,n^{-s},
+\end{equation}
+其中 \(\Lambda(p^k)=\log p\)，在其他正整数上 \(\Lambda=0\)。
+\end{theorem}
+
+\begin{proof}
+实部大于 \(1\) 时 \(\sum n^{-\sigma}\) 收敛，故 \(\sum n^{-s}\) 绝对收敛。由定理~\ref{thm:fta}，每个 \(n^{-s}\) 唯一地写成质数幂之积。把欧拉因子的几何级数
+\[
+\bigl(1-p^{-s}\bigr)^{-1}=\sum_{k=0}^{\infty}p^{-ks}
+\]
+乘开，得到每个正整数恰好一次。
+
+对绝对收敛的乘积取对数，
+\[
+\log\zeta(s)=-\sum_p\log(1-p^{-s})=\sum_p\sum_{k=1}^{\infty}\frac{1}{k}p^{-ks}.
+\]
+逐项求导在实部大于 \(1\) 时合法，因为 \(\sum_p\sum_k(\log p)\,p^{-k\sigma}\) 收敛。导数是
+\[
+\frac{\zeta'(s)}{\zeta(s)}=-\sum_p\sum_{k=1}^{\infty}(\log p)\,p^{-ks}=-\sum_n\Lambda(n)\,n^{-s}.
+\]
+\end{proof}
+
+\eqref{eq:euler} 把整数的生成函数写成质数钟的无穷乘积。\eqref{eq:lambda} 把乘积的对数导数还原成频率 \(\log p\) 沿各次谐波 \(p^k\) 的叠加。质数频率从这条级数里被单独听出来。
+
+\subsection{代数部分的边界}
+
+已经成立的是：定理~\ref{thm:fta} 的唯一叠加，命题~\ref{prop:sieve} 的筛法相消，定理~\ref{thm:goldbach} 与推论~\ref{cor:twin} 的干涉累积映射，定理~\ref{thm:crt} 的相位合成，以及定理~\ref{thm:euler} 的生成函数。
+
+哥德巴赫猜想、孪生质数猜想和黎曼假设不在这些等式之内。等式说解的个数是干涉累积映射，也说 \(\zeta\) 的对数导数收集了 \(\log p\)。积分的上界、零点的位置，是同一门代数里还没有证完的估计。
+
+\part{证明与运算}
+
+\section{证明即交汇}
+\label{sec:proof}
+
+几何给出钟与空间，代数给出质数钟与整数。证明在这套语言里是去找一个地方，让应当一起响的钟真的同时落在整数序数上。
+
+\begin{conjecture}
+\label{conj:meet}
+证明问题就是在序数空间中寻找整数格点。若 \(\Phi\) 是有限只相干钟的时间图，则格点 \(m\in\Z^n\) 的原像 \(\Phi^{-1}(m)\) 是这些钟在空间中的交汇处。找到其中一个原像，就是给出证明。
+\end{conjecture}
+
+猜想~\ref{conj:meet} 的两部分地位不同。交汇处确实是整数序数的原像，这是下面的定理。把一切证明问题都归于这种寻找，对递归可枚举的存在性命题成立，因为它化成丢番图方程的整点；超出这个范围的证明，本稿只保持为猜想。
+
+\begin{theorem}
+\label{thm:meet}
+设 \(U\) 是 \(n\) 维时间图 \(\Phi:U\to\R^n\) 的定义域，且 \(\Phi\) 是局部微分同胚。令
+\[
+L=\Phi^{-1}(\Z^n)=\{p\in U:m_1(p),\ldots,m_n(p)\in\Z\}.
+\]
+则 \(L\) 是 \(U\) 中的闭离散集。\(p\in L\) 当且仅当每只钟在 \(p\) 的序数都是整数，从而每对钟都落在整条纹的交点上。
+\end{theorem}
+
+\begin{proof}
+\(\Z^n\) 在 \(\R^n\) 中闭且离散，\(\Phi\) 连续，故 \(L\) 闭。局部微分同胚是局部同胚，离散集的原像在 \(U\) 中离散。整数序数的定义就是 \(L\) 的定义。等初相位时，整数序数是亮纹，故 \(L\) 的点是各亮纹的公共点。
+\end{proof}
+
+平面波的交汇处本身排成格。
+
+\begin{theorem}
+\label{thm:affine-lattice}
+在二维平面波模型中，设
+\[
+m_i(x)=\frac{(k_i-k_0)\cdot x}{2\pi}+c_i,\qquad i=1,2,
+\]
+并以 \(b_i=(k_i-k_0)/(2\pi)\) 为行组成矩阵 \(B\)。若 \(B\) 可逆，则交汇处
+\[
+L=B^{-1}(\Z^2-c)
+\]
+是 \(\R^2\) 中的仿射格，格的基是 \(B^{-1}\) 的两个列向量。
+\end{theorem}
+
+\begin{proof}
+\(m(x)=Bx+c\)。\(m(x)\in\Z^2\) 即 \(Bx\in\Z^2-c\)。\(B\) 可逆，故 \(x\) 跑遍 \(B^{-1}(\Z^2-c)\)。
+\end{proof}
+
+球面波的交汇处一般不是线性格，疏密随条纹变化，但仍然是整数序数的原像。定理~\ref{thm:explicit} 给出一个完全算清的点：序数 \((-2,-4)\) 的原像只有 \((6,8)\)。寻找这个格点，就是证明存在一点，两只钟的序数分别为 \(-2\) 与 \(-4\)。
+
+加法问题里的证明也是格点。定理~\ref{thm:goldbach} 的右端非零，当且仅当直线 \(p+q=N\) 上有 \(\mathcal P\times\mathcal P\) 的点。这个点属于 \(\Z^2\)。把它找出来，干涉累积映射里就有一项为 \(1\)，哥德巴赫方程的这一对解得到证明。积分等于解的个数；格点是单个解的证明。
+
+存在性命题的一般情形是丢番图整点。称 \(S\subset\N\) 为丢番图集，若存在整系数多项式 \(P(a,y_1,\ldots,y_k)\)，使得
+\[
+a\in S\iff \exists\, y\in\Z^k,\ P(a,y)=0.
+\]
+
+\begin{theorem}[Matiyasevich {\cite{matiyasevich1970}}]
+\label{thm:mrdp}
+递归可枚举的自然数集都是丢番图集，丢番图集也都是递归可枚举的。
+\end{theorem}
+
+\begin{corollary}
+\label{cor:witness}
+设一个存在性命题等价于「\(a\) 属于某个递归可枚举集 \(S\)」。则由定理~\ref{thm:mrdp}，该命题为真当且仅当多项式钟 \(P(a,y)\) 在整数格 \(\Z^k\) 上有一个零点。\color{blue}这个整数点是该命题为真的一个见证。它不是该命题在某一个形式系统中的一条证明。\color{black}由定理~\ref{thm:fta}，它的每个坐标若为正整数，都唯一地写成质数频率 \(\log p\) 的叠加。
+\end{corollary}
+
+\begin{proof}
+取 \(S\) 的一个丢番图表示 \(P\)。\(a\in S\) 给出 \(y\in\Z^k\) 使 \(P(a,y)=0\)，反之亦然。正坐标的分解是定理~\ref{thm:fta}。
+\end{proof}
+
+\color{blue}因此在递归可枚举的存在性命题上，已经闭合的是：命题为真当且仅当丢番图方程有整数解。这个整数解是该命题为真的见证，不是它在某一个形式系统中的一条证明。零点的正坐标仍是质数钟的交汇数据。希尔伯特第十问题说明，并没有一个算法可以对任意整系数多项式判断这个整数解是否存在\cite{matiyasevich1970}。该值不落在整数格上时，它是实序数，不是整数交汇。\color{black}
+
+全称命题对应交汇处为空，或交汇处含有整条整数轴。本稿没有把所有形式推演系统都写成某一族显式的钟，那是猜想~\ref{conj:meet} 还开放的部分。已经闭合的部分是：时间图的整数原像、平面波的仿射格、球面波的条纹交点、质数和的格点，以及递归可枚举存在性命题的丢番图整点。
+
+\section{时间运算}
+\label{sec:op}
+
+时间几何里的平移、时间代数里的指数相加，都是同一种运算：把一段增量接在另一段后面，结果只由这两段决定。这种运算存在，是因为频率不随时刻改变，也不随地点改变。前者是没有摩擦，后者是局部均匀。时间比空间的平移多出的结构，是这个频率自己生成演化，增量可以由演化重复执行。
+
+\begin{definition}[无摩擦]
+\label{def:friction}
+设一只钟的相位 \(\theta\) 沿参数 \(t\) 二阶连续，频率 \(\omega(t)=\theta'(t)\)。称它无摩擦，若对一切 \(t\) 与增量 \(s\)，相位增量 \(\theta(t+s)-\theta(t)\) 只依赖 \(s\)。
+\end{definition}
+
+\begin{theorem}
+\label{thm:add}
+定义~\ref{def:friction} 等价于 \(\omega\) 为常数，也等价于 \(\theta(t)=\theta(0)+\omega t\)。此时时长的二元运算 \(s\oplus u=s+u\) 满足
+\begin{equation}
+\label{eq:add}
+\bigl(\theta(t+s+u)-\theta(t)\bigr)
+=
+\bigl(\theta(t+s)-\theta(t)\bigr)
++
+\bigl(\theta(t+u)-\theta(t)\bigr),
+\end{equation}
+并且 \(s\) 的逆运算是 \(-s\)：同一只钟以频率 \(-\omega\) 走回 \(s\)。
+\end{theorem}
+
+\begin{proof}
+若增量只依赖 \(s\)，则对 \(t\) 求导得 \(\omega(t+s)-\omega(t)=0\)，故 \(\omega\) 为常数，积分为线性相位。线性相位的增量是 \(\omega s\)，只依赖 \(s\)，并且 \(\omega(s+u)=\omega s+\omega u\)。逆运算由 \(\omega s+\omega(-s)=0\) 给出。
+\end{proof}
+
+频率若随出发时刻改变，\(\theta(t+s)-\theta(t)\) 就含有 \(t\)，\eqref{eq:add} 两边不再只是 \(s\) 与 \(u\) 的函数。先走 \(s\) 再走 \(u\)，与一次走完 \(s+u\)，相位增加相同，这正好是无摩擦。
+
+局部均匀把同一条运算放到每一点上。
+
+\begin{definition}[局部均匀]
+\label{def:uniform}
+一族钟局部均匀，若在某个开集上每只钟的频率都不依赖于地点。
+\end{definition}
+
+\begin{theorem}
+\label{thm:uniform}
+设平面波的序数 \(m_i(x)=b_i\cdot x+c_i\)，\(b_i\) 为常向量。则平移 \(x\mapsto x+v\) 引起的序数增量 \(b_i\cdot v\) 与起点无关。球面波模型中 \(\nabla m_i=(u_i-u_0)/\lambda\) 随点变化，同一位移在不同点引起的序数增量不同。整体的平移运算属于局部均匀的图；球面波只在 \(\nabla m_i\) 近乎常值的邻域里有局部运算。
+\end{theorem}
+
+\begin{proof}
+平面波的梯度是 \(b_i\)，与 \(x\) 无关，故 \(m_i(x+v)-m_i(x)=b_i\cdot v\)。球面波的梯度是 \eqref{eq:grad-m}，单位向量 \(u_i(p)\) 依赖于 \(p\)。在 \(p\) 处沿常向量 \(v\) 的方向导数是 \(v\cdot\nabla m_i(p)\)，换一个点就换一个值。
+\end{proof}
+
+空间在平面波图上因此也有运算：增量不依赖起点，程函条件又把 \(|\alpha_i|\) 固定为 \(2\pi/\lambda\)，增量沿途保持。质数钟是同一事实的乘法形式。
+
+\begin{theorem}
+\label{thm:vp-add}
+对每个质数 \(p\) 与正整数 \(n\)，\(v_p(pn)=v_p(n)+1\)。增量是 \(1\)，与 \(n\) 无关。于是 \(k\) 次重复给出 \(v_p(p^k n)=v_p(n)+k\)。
+\end{theorem}
+
+\begin{proof}
+由定理~\ref{thm:fta} 的唯一分解，\(pn\) 的 \(p\)-指数比 \(n\) 多一。
+\end{proof}
+
+\(v_p(pn)-v_p(n)\) 不依赖 \(n\)，是这只质数钟的局部均匀。增量保持为 \(1\)，是它无摩擦。乘法 \(n\mapsto pn\) 因此可以重复，重复 \(k\) 次就是乘上 \(p^k\)。
+
+频率还指定了演化，重复可以由演化执行。
+
+\begin{theorem}
+\label{thm:evolve}
+设每只钟的频率相同且为常数 \(\omega\)。令共同序数 \(\mu(t)=\omega t/(2\pi)\)，相对序数 \(m_i\) 由 \eqref{eq:order-def} 定义。则
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(m_i\) 不随 \(t\) 改变，空间上的时间图是演化在任一时刻的切片；
+\item \(\mu(t+s)=\mu(t)+\mu(s)\)，演化 \(\phi_s(t)=t+s\) 就是定理~\ref{thm:add} 的运算；
+\item \(\phi_s\) 的 \(k\) 次复合等于 \(\phi_{ks}\)。把一段时长重复 \(k\) 次，等于让钟走一段 \(ks\)。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+共同频率写成 \(\theta_i(t)=\theta_i(0)+\omega t\)，与定理~\ref{thm:add} 相同。差 \(\theta_i-\theta_0\) 中的 \(\omega t\) 相消，故 \(m_i\) 不变。\(\mu\) 的加法是定理~\ref{thm:add}。\(\phi_s\) 的 \(k\) 次复合把 \(t\) 变成 \(t+ks\)。
+\end{proof}
+
+平面波的空间平移也形成群，向量 \(v\) 另行选定。定理~\ref{thm:evolve} 的参数 \(s\) 由钟的频率生成：演化就是把这只钟走下去。相对序数留在切片上，共同序数沿 \(s\) 累加。时间运算的对象是这个共同序数。
+
+同一只钟还可以不靠等待来推移时间。把相位加上一个常数，读数就挪到另一个时刻。
+
+\begin{theorem}
+\label{thm:phase}
+设一只钟满足定理~\ref{thm:add}，频率 \(\omega\neq 0\)，相位 \(\theta(t)=\theta(0)+\omega t\)。常数移相 \(\Delta\varphi\) 把相位换成 \(\theta+\Delta\varphi\)。令 \(s=\Delta\varphi/\omega\)，则
+\begin{equation}
+\label{eq:phase}
+\theta(t)+\Delta\varphi=\theta(t+s).
+\end{equation}
+移相 \(\Delta\varphi\) 把这只钟的读数推移时长 \(s\)。相位只确定到 \(2\pi\) 的整数倍，故时长只确定到周期 \(2\pi/\omega\) 的整数倍。
+\end{theorem}
+
+\begin{proof}
+线性相位给出 \(\theta(0)+\omega t+\Delta\varphi=\theta(0)+\omega(t+\Delta\varphi/\omega)\)。
+\end{proof}
+
+各钟频率同为这个 \(\omega\) 时，移相落在两处。每只钟加上同一个 \(\Delta\varphi\)，差 \(\theta_i-\theta_0\) 不变，相对序数 \(m_i\) 不变，被推移的是共同时间，推移量仍是 \(s\)，共同序数增加 \(\Delta\varphi/(2\pi)\)。只移第 \(i\) 只钟时，相对序数增加 \(\Delta m_i=\Delta\varphi_i/(2\pi)\)，被推移的是这只钟相对参考钟的时间。共同移相只把整张干涉图沿共同时间挪动；单钟移相改变钟与钟之间的时间差，从而改变干涉图。
+
+第 \(i\) 只源的常数相位错开 \(\Delta\varphi_i\) 就是把该源的时间原点推移 \(s_i=\Delta\varphi_i/\omega\)。各源的时间原点按这些时长对齐之后，干涉序数仍是共点情形下的序数。
+
+复振幅也由同频钟合成。此前每只钟的直接观测量是相位。下面给每只钟再加一个实强度，强度是线性叠加里的系数。
+
+\begin{theorem}
+\label{thm:quad}
+设频率 \(\omega\neq 0\)，\(z=x+iy\in\C\)，\(x,y\in\R\)。两只无摩擦钟
+\[
+\theta_x(t)=\omega t,\qquad
+\theta_y(t)=\omega t+\frac{\pi}{2}
+\]
+的实强度分别为 \(x\) 与 \(y\)。它们的相对序数恒为 \(1/4\)。叠加
+\begin{equation}
+\label{eq:quad}
+\psi(t)=x\cos\theta_x(t)+y\cos\theta_y(t)
+\end{equation}
+满足 \(\psi(t)=\operatorname{Re}(z\,e^{i\omega t})\)。反过来，每个复振幅 \(z\) 都由这样一对同频钟合成，而且实强度唯一：\(x=\operatorname{Re} z\)，\(y=\operatorname{Im} z\)。
+\end{theorem}
+
+\begin{proof}
+\(\cos(\omega t+\pi/2)=-\sin\omega t\)，故 \(\psi(t)=x\cos\omega t-y\sin\omega t\)。另一方面，
+\[
+\operatorname{Re}\bigl((x+iy)e^{i\omega t}\bigr)
+=
+x\cos\omega t-y\sin\omega t.
+\]
+实部与虚部唯一决定 \(z\)。两只钟频率相同，相位差 \(\pi/2\) 不随 \(t\) 改变，序数差为 \(1/4\)。
+\end{proof}
+
+\begin{remark}
+若两只钟的强度都固定为 \(1\)，则 \(e^{i\alpha}+e^{i\beta}\) 的模不超过 \(2\)。任意大小的复振幅要用定理~\ref{thm:quad} 中两个可调的实强度。
+\end{remark}
+
+\section{时空展开}
+\label{sec:unfold}
+
+波动同时依赖地点与时刻。在空间中，一个时刻的干涉图把各条路径的时间差一次摆开。计算机的观测通道是时钟上的一条序列，没有并列的空间采样口，因此同一张图要靠时钟往前走，一个点一个点地读。
+
+\begin{theorem}
+\label{thm:snapshot}
+设 \(c>0\)，\(f:\R\to\C\)，一维行波 \(\psi(x,t)=f(t-x/c)\)。则对任意时刻 \(t_0\)，
+\begin{equation}
+\label{eq:snapshot}
+\psi(x,t_0)=\psi\bigl(0,\,t_0-x/c\bigr).
+\end{equation}
+固定时刻的空间波形，就是原点处时间演化的重排：位置 \(x\) 对应较早的时刻 \(t_0-x/c\)。
+\end{theorem}
+
+\begin{proof}
+两边都等于 \(f(t_0-x/c)\)。
+\end{proof}
+
+多只钟的干涉是若干个延迟的叠加。单色波把延迟收成序数。
+
+\begin{theorem}
+\label{thm:delay}
+设波速 \(c\) 与周期 \(T\) 满足 \(\lambda=cT\)，路程差 \(\Delta r\) 对应时间差 \(\tau=\Delta r/c\)。则干涉序数
+\begin{equation}
+\label{eq:delay}
+m=\frac{\Delta r}{\lambda}=\frac{\tau}{T}.
+\end{equation}
+在一个时刻读出空间中各点的序数，就是读出演化里各条路径的时间差。
+\end{theorem}
+
+\begin{proof}
+\(\lambda=cT\) 代入 \(m=\Delta r/\lambda\) 得 \(m=(\,c\tau\,)/(cT)=\tau/T\)。
+\end{proof}
+
+定理~\ref{thm:phase} 与 \eqref{eq:delay} 因此可以接在一起。周期取 \(T=2\pi/\omega\) 时，在一条路径上作移相 \(\Delta\varphi\)，等效于把该路径的时间差推移 \(\Delta\varphi/\omega\)，也等效于把干涉序数改变 \(\Delta\varphi/(2\pi)\)。一次移相改变的是时间差，读出来的是序数。
+
+定理~\ref{thm:evolve} 说明，各钟频率相同且为常数时，相对序数 \(m_i\) 不随 \(t\) 改变。停在一个空间点上让时间流逝，整个干涉图只乘上共同相位 \(e^{-i\omega t}\)，图的形状不从这一点的时间序列里长出来。形状在不同地点的序数差里。空间观测在一个时刻收集这些地点。计算机若只有一条按时钟输出的通道，就得把这些地点排成时间上的先后。
+
+\begin{definition}[时间通道]
+\label{def:channel}
+时间通道是一个映射 \(s:\N\to A\)，其中 \(A\) 是输出字母表。第 \(n\) 步输出 \(s(n)\)。它在每一步给出 \(A\) 的一个元素。
+\end{definition}
+
+\begin{theorem}
+\label{thm:computer}
+设 \(X\) 为有限的空间采样集，\(u:X\to A\) 为干涉图在这些点上的取值。若读出是一个单射 \(\iota:X\to\N\)，使得 \(s(\iota(x))=u(x)\)，则
+\begin{equation}
+\label{eq:span}
+\max\iota-\min\iota+1\ge |X|.
+\end{equation}
+从第一个采样被写出，到最后一个采样被写出，时钟至少再走 \(|X|-1\) 步。
+\end{theorem}
+
+\begin{proof}
+\(\iota(X)\) 是 \(\N\) 的 \(|X|\) 元子集。含有这 \(|X|\) 个整数的最短整数区间的长度是它们的最大值减最小值再加 \(1\)，这个长度至少为 \(|X|\)。
+\end{proof}
+
+因此计算机中的干涉波形沿时间展开。空间中的那一次同时观测，在时间通道上变成一段长度至少为采样个数的演化。存储器里可以存放数组，但定义~\ref{def:channel} 的观测只在时钟的每一步看见一个字母；把数组变成观测，仍然要满足定理~\ref{thm:computer}。
+
+\section{与量子计算的关系}
+\label{sec:quantum}
+
+若干只钟的相位叠加之后，要找的数是干涉后的序数。量子计算也把答案放在振幅的干涉里\cite{feynman1982,shor1997}。两套结构都靠相干，不靠把每一项单独枚举出来再相加。
+
+读数和时间的用法不同。公理~\ref{ax:obs} 把圆周上的相位当作直接观测量，一次读数给出确定的序数。定理~\ref{thm:phase} 又把移相写成时间平移，时长 \(s=\Delta\varphi/\omega\) 由频率确定，并且可以用 \(-\Delta\varphi\) 移回去。量子计算在测量之前的幺正演化同样是确定的。它的输出是测量：对计算基的一次测量按振幅模方给出一个随机结果，相对相位要由许多次采样的频率来估计。量子态的全局相位不可观测，因此不能把一次移相读成定理~\ref{thm:phase} 那种确定的时长。
+
+复振幅不是钟以外的另一种数。定理~\ref{thm:quad} 把每一个 \(z\in\C\) 写成一对同频钟：相对序数锁定为 \(1/4\)，两个实强度是实部与虚部。\(n\) 个量子比特的纯态一般有 \(2^n\) 个复振幅，因而对应 \(2^n\) 对这样的钟；总相位与归一化再去掉两个实条件。这些对子以计算基的各个态为指标。态可分时，它们收成每只量子比特一对钟。纠缠时收不成，不能改成关于 \(n\) 的多项式对。本稿没有这个收束的构造。
+
+因此两类计算在相干、复振幅和干涉上已经是同一种结构。空间的干涉读数、质数钟的恒等式，以及移相对时间的推移，由本稿的钟写完。纠缠态对应 \(2^n\) 对同频钟；测量的单次输出是随机的；全局相位读不成一段时长。这些是已经写下的差别。这些结构与量子计算的干涉层存在形式上的对应关系。
+
+\color{blue}
+\begin{remark}[数论作为投影]
+\label{rem:numproj}
+数论可能是一种高维空间上的集合投影现象。这个空间以各只质数钟为轴，直接看到的是这些钟的相位。一个集合住在这个空间里。投影把该集合收到整数上，或收到较低维的一次读数上。能够单独写成定理的部分是定理~\ref{thm:proj} 的三种读数。第（i）款与定理~\ref{thm:fta} 等效，第（ii）款在有限质数集上写出定理~\ref{thm:goldbach} 与推论~\ref{cor:twin}，第（iii）款与定理~\ref{thm:crt} 等效。投影是这一注里的比喻，不是定理~\ref{thm:proj} 的前提。
+
+\end{remark}
+
+\begin{theorem}[三种读数]
+\label{thm:proj}
+下面三款是等号。第（i）款重述定理~\ref{thm:fta}，第（ii）款是定理~\ref{thm:goldbach} 与推论~\ref{cor:twin} 的积分形式，第（iii）款重述定理~\ref{thm:crt}。称它们为投影只是注~\ref{rem:numproj} 的比喻，不进入本定理。
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 设 \(X\) 是全体有限支撑的族 \((v_p)\)，每个坐标是一个质数上的非负整数。映射 \(\pi(v)=\prod_p p^{v_p}\) 是从 \(X\) 到正整数的双射。因此正整数的每一个集合都是 \(X\) 中恰好一个集合的像。\(60\) 的原像是 \((2,1,1,0,\ldots)\)。坐标只取 \(0\) 或 \(1\) 的那些点，其像是无平方因子的正整数。这一款与定理~\ref{thm:fta} 等效。
+\item 设 \(\mathcal P\) 是有限质数集，\(a_1,\ldots,a_k\) 是整数，\(S(\alpha)=\sum_{p\in\mathcal P}e^{2\pi i p\alpha}\)。则对任意整数 \(N\)，
+\begin{equation}
+\label{eq:proj}
+\int_0^1 \prod_{j=1}^{k} S(a_j\alpha)\,e^{-2\pi i N\alpha}\,\dd\alpha
+=\#\bigl\{(p_1,\ldots,p_k)\in\mathcal P^k:\textstyle\sum_{j=1}^k a_j p_j=N\bigr\}.
+\end{equation}
+\(k=2\) 且 \(a_1=a_2=1\) 时就是定理~\ref{thm:goldbach}。\(a_1=1\)、\(a_2=-1\) 时就是推论~\ref{cor:twin}。
+\item \(m,n\) 互素时，每个剩余对恰有一个模 \(mn\) 的共同提升。有限个互素的质数钟依此归纳。这一款与定理~\ref{thm:crt} 等效。
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+第一款是定理~\ref{thm:fta} 的双射，故正整数的每个集合恰有一个原像。\(60=2^{2}\cdot 3\cdot 5\) 的原像是 \((2,1,1,0,\ldots)\)。坐标取 \(0\) 或 \(1\) 时，乘积没有平方因子。
+
+第二款把乘积展开，
+\[
+\prod_{j=1}^{k}S(a_j\alpha)
+=\sum_{p_1\in\mathcal P}\cdots\sum_{p_k\in\mathcal P}
+e^{2\pi i(\sum_j a_j p_j)\alpha}.
+\]
+对 \(e^{-2\pi i N\alpha}\) 在 \([0,1]\) 上积分。\(\sum_j a_j p_j-N\) 为零时积分为 \(1\)，为非零整数时积分为 \(0\)，故只保留 \(\sum_j a_j p_j=N\) 的项。\(k=2\)、\(a_1=a_2=1\) 就是 \eqref{eq:goldbach}。\(a_2=-1\) 时 \(S(-\alpha)=\overline{S(\alpha)}\)，就是 \eqref{eq:twin}。取 \(\mathcal P=\{2,3,5,7\}\)、\(N=10\)、\(a_1=a_2=1\)，幸存的对是 \((3,7)\)、\((5,5)\)、\((7,3)\)，共 \(3\)。
+
+第三款是定理~\ref{thm:crt}。有限个互素模由归纳得到。上界、零点的位置，以及把 \(\mathcal P\) 改成全体质数之后的同一个计数，不由这三款等号单独得出。
+\end{proof}
+
+
+
+
+\part{后来补上的推演}
+
+\begin{proposition}[计数器是时间积分]
+\label{prop:counter}
+设钟满足定理~\ref{thm:add}，角频率 \(\omega\) 为常数。计数器的读数是共同序数
+\[
+\mu(t)=\mu(t_0)+\int_{t_0}^{t}\frac{\omega}{2\pi}\,\dd\tau
+=\mu(t_0)+\frac{\omega(t-t_0)}{2\pi}.
+\]
+它是循环频率 \(\omega/(2\pi)\) 的时间积分。
+\end{proposition}
+
+\begin{proof}
+定理~\ref{thm:add} 给出相位 \(\theta(t)=\theta(t_0)+\omega(t-t_0)\)。共同序数是相位除以 \(2\pi\)，增量是 \(\omega(t-t_0)/(2\pi)\)，也就是被积函数为常数 \(\omega/(2\pi)\) 的积分。
+\end{proof}
+
+\begin{proposition}[双重时间积分]
+\label{prop:double}
+设 \(u\) 连续。令
+\[
+(Ju)(t)=\int_{t_0}^{t}u(\tau)\,\dd\tau,
+\qquad
+(J^{2}u)(t)=\int_{t_0}^{t}(Ju)(\sigma)\,\dd\sigma.
+\]
+则 \((J^{2}u)(t_0)=(J^{2}u)'(t_0)=0\)，并且
+\[
+\frac{\dd^{2}}{\dd t^{2}}(J^{2}u)=u.
+\]
+在这组初值下，\(J^{2}\) 是二阶时间导数的逆。
+\end{proposition}
+
+\begin{proof}
+由微积分基本定理，\(Ju\) 在 \(t_0\) 为零。再积分一次，\(J^{2}u\) 及其一阶导数在 \(t_0\) 为零。对上限求导两次得到 \(u\)。
+\end{proof}
+
+\begin{proposition}[相差 \(\pi/4\) 的双钟]
+\label{prop:pi4}
+设 \(\omega\neq 0\)，\(\psi=\omega t\)。两只满足定理~\ref{thm:add} 的钟，相位差保持为 \(\pi/4\)，读数
+\[
+p(t)=\cos\psi,\qquad q(t)=\cos(\psi+\pi/4).
+\]
+则
+\[
+\sin\psi=p(t)-\sqrt{2}\,q(t),
+\]
+并且
+\[
+\frac{\dd^{2}p}{\dd t^{2}}=-\omega^{2}p,\qquad
+\frac{\dd^{2}q}{\dd t^{2}}=-\omega^{2}q.
+\]
+由定理~\ref{thm:phase}，相位差 \(\pi/4\) 等于时长 \((\pi/4)/\omega\)。
+\end{proposition}
+
+\begin{proof}
+\(\cos(\psi+\pi/4)=(\cos\psi-\sin\psi)/\sqrt{2}\)，故 \(\sqrt{2}\,q=p-\sin\psi\)，移项得到正弦。余弦与正弦的二阶导数都是 \(-\omega^{2}\) 乘自身。定理~\ref{thm:phase} 把这个常数移相写成时长。
+\end{proof}
+
+
+\begin{theorem}[单色波上的拉普拉斯算子]
+\label{thm:laplace}
+设 \(c>0\)，\(\omega\neq 0\)，\(p\) 是命题~\ref{prop:pi4} 的读数。设 \(p\) 同时是波速为 \(c\) 的单色波场在一个固定空间点上的时间波形，因而
+\[
+\nabla^{2}p=\frac{1}{c^{2}}\frac{\partial^{2}p}{\partial t^{2}}.
+\]
+\(p\) 的双重时间积分等于 \(-\,p/\omega^{2}\) 加上一次多项式 \(At+B\)。去掉这个一次多项式后，振荡部分是
+\[
+J^{2}_{\mathrm{osc}}p=-\frac{p}{\omega^{2}}.
+\]
+于是
+\[
+\nabla^{2}p
+=
+\frac{1}{c^{2}}(J^{2}_{\mathrm{osc}})^{-1}p
+=
+-\frac{\omega^{2}}{c^{2}}p.
+\]
+相差 \(\pi/4\) 的那一对钟把读数固定在这个频率上。时间积分的积分，去掉一次多项式之后，其逆给出二阶时间导数。二者合起来就是这个拉普拉斯算子。
+\end{theorem}
+
+\begin{proof}
+命题~\ref{prop:pi4} 给出 \(\partial^{2}p/\partial t^{2}=-\omega^{2}p\)。单色波把空间上的拉普拉斯算子写成 \(c^{-2}\) 乘这个二阶时间导数，故 \(\nabla^{2}p=-(\omega/c)^{2}p\)。对 \(\cos(\omega t)\) 积分两次，得到 \(-\cos(\omega t)/\omega^{2}+At+B\)。振荡部分是 \(-p/\omega^{2}\)。这个运算的逆把 \(p\) 乘上 \(-\omega^{2}\)，再乘 \(c^{-2}\)，得到 \(\nabla^{2}p\)。
+\end{proof}
+
+这个等式写在该单色频率上。一次多项式 \(At+B\) 是两次积分的核，不进入拉普拉斯算子。任意一个未经单色分解的函数，不由这两只钟单独读成拉普拉斯算子。这对钟也不代替定理~\ref{thm:quad} 的复振幅。
+
+
+
+\begin{definition}[本征表达]
+\label{def:eigen}
+一个领域的本征表达，是把该领域中的状态写成支配该领域的算子的本征模的叠加。单色波是定理~\ref{thm:laplace} 中拉普拉斯算子的本征模，本征值对应的频率就是钟的频率。同相强度与正交强度是该本征模的系数。指定的精度决定保留哪些本征模。
+\end{definition}
+
+\begin{proposition}
+\label{prop:fourier}
+设 \(T>0\)，\(\omega=2\pi/T\)，\(f\) 以 \(T\) 为周期，且在 \([0,T]\) 上平方可积。令
+\[
+c_n=\frac{1}{T}\int_0^T f(t)\,e^{-in\omega t}\,\dd t,
+\qquad
+S_N(t)=\sum_{|n|\le N} c_n e^{in\omega t}.
+\]
+则对任意精度 \(\varepsilon>0\)，存在整数 \(N\)，使得
+\[
+\frac{1}{T}\int_0^T \bigl|f(t)-S_N(t)\bigr|^2\,\dd t<\varepsilon^2.
+\]
+\(f\) 取实值时 \(c_{-n}=\overline{c_n}\)。第 \(n\ge 1\) 项写成 \(a_n\cos(n\omega t)+b_n\sin(n\omega t)\)，其中 \(a_n=2\operatorname{Re} c_n\)，\(b_n=-2\operatorname{Im} c_n\)。这一项由频率 \(n\omega\) 的一对钟按定理~\ref{thm:quad} 合成，实强度为 \(x=a_n\)，\(y=-b_n\)：同相强度是该频率上的弹性，正交强度是该频率上的塑性。\(n=0\) 的项是实强度 \(c_0\)。只运行这些钟，它们的叠加就是 \(S_N\)，也就是这一精度下的模拟。
+\end{proposition}
+
+\begin{proof}
+\(\{e^{in\omega t}\}_{n\in\Z}\) 在 \([0,T]\) 上正交，\(\int_0^T e^{i(n-m)\omega t}\,\dd t=T\delta_{nm}\)。\(S_N\) 是 \(f\) 到频率 \(|n|\le N\) 的正交投影，故在这个子空间里它使 \(L^2\) 距离最小，并且
+\[
+\frac{1}{T}\int_0^T |f-S_N|^2
+=
+\frac{1}{T}\int_0^T |f|^2-\sum_{|n|\le N}|c_n|^2.
+\]
+连续的周期函数在 \(L^2\) 中稠密。对连续的周期函数，费耶尔平均 \(\sigma_N=(N+1)^{-1}\sum_{k=0}^N S_k\) 一致收敛到该函数，因而在 \(L^2\) 中收敛，三角多项式在 \(L^2\) 中稠密。任给 \(\varepsilon>0\)，存在频率不超过某个 \(N\) 的三角多项式 \(p\)，使 \(T^{-1}\int_0^T |f-p|^2<\varepsilon^2\)。投影的距离不超过 \(p\) 的距离，故这个 \(N\) 满足命题中的不等式。实值时共轭关系给出余弦与正弦的系数。定理~\ref{thm:quad} 用于频率 \(n\omega\)，实强度 \(x=a_n\)、\(y=-b_n\) 时，
+\[
+x\cos(n\omega t)-y\sin(n\omega t)=a_n\cos(n\omega t)+b_n\sin(n\omega t).
+\]
+这些钟的线性叠加就是 \(S_N\)。
+\end{proof}
+
+因此，所需要的精度 \(\varepsilon\) 必然对应一个有限的 \(N\)。时间计算只运行从 \(0\) 到 \(N\) 这些频率的钟，读出的叠加把该物体的周期响应模拟到这个精度。物理世界中凡能按一个周期来读、并且在一个周期上平方可积的这类弹性响应，都按各自所需要的精度被这样模拟。
+
+
+\begin{definition}[钟的清单]
+\label{def:program}
+一份时间计算程序是有限份记录。\(\omega\neq 0\) 的一份记录写明频率 \(\omega\)、同相强度 \(x\)、正交强度 \(y\) 和移相 \(\Delta\varphi\)。按定理~\ref{thm:quad} 与定理~\ref{thm:phase}，它在时刻 \(t\) 的读数是
+\[
+\operatorname{Re}\bigl((x+iy)\,e^{i\omega(t+\Delta\varphi/\omega)}\bigr).
+\]
+频率为零的记录是一个实强度。程序的输出是这些读数之和。填写频率、强度和移相是编程，读这些数和输出的和是解读。
+\end{definition}
+
+\begin{proposition}
+\label{prop:filter}
+设输入是命题~\ref{prop:fourier} 中的周期响应，第 \(n\) 个傅里叶系数是 \(c_n\)，滤波器在频率 \(n\omega\) 的复增益是 \(H_n\)。输出的第 \(n\) 个系数是 \(H_n c_n\)。这个系数的实部与虚部就是定义~\ref{def:program} 里该频率的同相强度与正交强度，移相是 \(H_n c_n\) 的幅角。设计滤波器就是填写这些强度和移相。命题~\ref{prop:fourier} 的精度 \(\varepsilon\) 决定清单收到哪一项。
+\end{proposition}
+
+\begin{proof}
+复增益乘在傅里叶系数上，输出仍是一个平方可积的周期响应，命题~\ref{prop:fourier} 把它写成钟的叠加。\(H_n c_n\) 的实部与虚部按定理~\ref{thm:quad} 是一对实强度，幅角按定理~\ref{thm:phase} 是移相。保留 \(|n|\le N\) 时，输出与其部分和的 \(L^2\) 距离可以小于 \(\varepsilon\)。
+\end{proof}
+
+\begin{proposition}
+\label{prop:ident}
+设同一频率上输入系数为 \(u_n\neq 0\)，输出系数为 \(y_n\)。则该频率的复增益是 \(H_n=y_n/u_n\)。同相强度与正交强度是这个商的实部与虚部。读出这些强度，就是该频率上的系统辨识。
+\end{proposition}
+
+\begin{proof}
+\(u_n\neq 0\) 时商唯一。定理~\ref{thm:quad} 把这个商写成一对实强度。各频率上的商合在一起，就是定义~\ref{def:program} 的一份清单。
+\end{proof}
+
+
+
+\begin{proposition}[信道复用]
+\label{prop:mux}
+各轴序数的微分在一个开集上点点无关时，合在一起仍是定义~\ref{def:chart} 的时间图。不同的联合序数在这张图上分开。可区分的联合状态个数等于各周期的最小公倍数；各周期两两互素时，该个数等于各周期的乘积。
+\end{proposition}
+
+\begin{proof}
+点点无关的序数微分仍是定义~\ref{def:chart} 的坐标。联合状态按各周期的最小公倍数计数；两两互素时最小公倍数等于乘积。
+\end{proof}
+
+\begin{proposition}
+\label{prop:ode}
+设 \(p(\lambda)=\lambda^m+a_{m-1}\lambda^{m-1}+\cdots+a_0\) 为实系数，\(D=\dd/\dd t\)。齐次方程 \(p(D)y=0\) 的一个根 \(\lambda=\sigma+i\omega\) 若为 \(k\) 重，则
+\[
+t^{j}e^{\sigma t}\operatorname{Re}\bigl((x+iy)e^{i\omega t}\bigr),
+\qquad j=0,\ldots,k-1,
+\]
+都是解。\(\omega\neq 0\) 时这是定义~\ref{def:program} 的一对钟，强度再乘以 \(t^{j}e^{\sigma t}\)；\(\omega=0\) 时是一个实强度乘以同一因子。右端 \(f\) 若是命题~\ref{prop:fourier} 的周期响应，系数为 \(c_n\)，且 \(p(in\omega)\neq 0\)，则特解在该频率的系数是 \(c_n/p(in\omega)\)，仍是清单上的一对强度。若 \(in\omega\) 是 \(k\) 重根，特解的该频率强度再乘以 \(t^{k}\)。通解是这些钟的叠加。实系数时 \(\overline{\lambda}\) 与 \(\lambda\) 给出同一对钟，清单上每个频率保留一次。
+\end{proposition}
+
+\begin{proof}
+\(p(D)e^{\lambda t}=p(\lambda)e^{\lambda t}\)。\(\lambda\) 为单根时该式为零，实系数使实部也是解，定理~\ref{thm:quad} 把振荡写成一对钟，因子 \(e^{\sigma t}\) 乘在强度上。由 \((D-\lambda)(t^{j}e^{\lambda t})=j t^{j-1}e^{\lambda t}\)，归纳得到 \((D-\lambda)^{j+1}(t^{j}e^{\lambda t})=0\)，故 \(k\) 重根给出 \(j=0,\ldots,k-1\)。周期强迫的一项满足 \(p(D)(c\,e^{in\omega t})=p(in\omega)\,c\,e^{in\omega t}\)，\(p(in\omega)\neq 0\) 时把系数除以 \(p(in\omega)\) 即得特解。该值为零且重数为 \(k\) 时，乘以 \(t^{k}\) 后落到上一归纳的解空间之外，从而给出特解的一项。方程线性，叠加仍是解。
+\end{proof}
+
+\begin{proposition}[谱流形动力学的相对论版本]
+\label{prop:worldline}
+设时空是光滑流形 \(X\)，局部坐标为 \(x\)。\(g\) 是 \(X\) 上的洛伦兹度量，号差取 \((-,+,+,+)\)。静质量 \(m>0\) 为常数，\(c\) 是光速。世界线以固有时 \(\tau\) 为参数，
+\[
+g_{\mu\nu}\dot x^\mu\dot x^\nu=-c^2.
+\]
+四力 \(f_\mu\) 与四速正交，
+\[
+f_\mu\dot x^\mu=0.
+\]
+动能取二次型
+\[
+T=\frac12 m\, g_{\mu\nu}\dot x^\mu\dot x^\nu,
+\]
+拉格朗日函数取 \(T\)。则
+\[
+m\bigl(g_{\mu\nu}\ddot x^\nu+\Gamma_{\mu,\nu\lambda}\dot x^\nu\dot x^\lambda\bigr)=f_\mu,
+\]
+其中 \(\Gamma_{\mu,\nu\lambda}=\frac12(\partial_\nu g_{\mu\lambda}+\partial_\lambda g_{\mu\nu}-\partial_\mu g_{\nu\lambda})\) 是 \(g\) 的第一类克里斯托费尔符号。\(f_\mu=0\) 时，世界线是 \(g\) 的测地线。\(f_\mu\) 不写入 \(g\)。
+\end{proposition}
+
+\begin{proof}
+\(m\) 为常数，故 \(\partial L/\partial\dot x^\mu=m g_{\mu\nu}\dot x^\nu\)。右端写上 \(f_\mu\) 之后，欧拉–拉格朗日方程是
+\[
+\frac{\mathrm d}{\mathrm d\tau}\bigl(m g_{\mu\nu}\dot x^\nu\bigr)-\frac m2\partial_\mu g_{\nu\lambda}\,\dot x^\nu\dot x^\lambda=f_\mu.
+\]
+展开第一项。速度二次项里 \(\partial_\lambda g_{\mu\nu}\,\dot x^\lambda\dot x^\nu\) 按 \(\dot x^\nu\dot x^\lambda\) 的对称性等于
+\[
+\frac12\bigl(\partial_\nu g_{\mu\lambda}+\partial_\lambda g_{\mu\nu}\bigr)\dot x^\nu\dot x^\lambda.
+\]
+于是
+\[
+m\bigl(g_{\mu\nu}\ddot x^\nu+\Gamma_{\mu,\nu\lambda}\dot x^\nu\dot x^\lambda\bigr)=f_\mu.
+\]
+\(f_\mu=0\) 时，这就是 \(g\) 的列维-奇维塔联络的测地线方程。四力写在右端时，方程不再是这条测地线方程。
+
+再与 \(\dot x^\mu\) 收缩。直接对 \(g_{\alpha\beta}\dot x^\alpha\dot x^\beta\) 求导，得
+\[
+\partial_\lambda g_{\alpha\beta}\,\dot x^\lambda\dot x^\alpha\dot x^\beta+2g_{\alpha\beta}\ddot x^\alpha\dot x^\beta.
+\]
+由上面的方程，\(2g_{\alpha\beta}\ddot x^\alpha\dot x^\beta\) 等于 \(2f_\alpha\dot x^\alpha/m\) 减去 \(2\Gamma_{\alpha,\nu\lambda}\dot x^\alpha\dot x^\nu\dot x^\lambda\)。三个速度对称，故
+\[
+2\Gamma_{\alpha,\nu\lambda}\dot x^\alpha\dot x^\nu\dot x^\lambda=\partial_\lambda g_{\alpha\beta}\,\dot x^\lambda\dot x^\alpha\dot x^\beta.
+\]
+两项相消，剩下
+\[
+\frac{\mathrm d}{\mathrm d\tau}\bigl(g_{\alpha\beta}\dot x^\alpha\dot x^\beta\bigr)=\frac2m f_\alpha\dot x^\alpha.
+\]
+正交条件使右端为零，所以 \(g_{\alpha\beta}\dot x^\alpha\dot x^\beta\) 保持 \(-c^2\)。静质量因此保持常数。
+\end{proof}
+
+\begin{remark}
+\label{rem:worldline}
+命题~\ref{prop:worldline} 的 \(g\) 不是惯性度量 \(M\)，也不是定理~\ref{thm:metric} 的序数度规。三者没有写成同一个对象。\(M\) 正定，参数是绝对时间。\(g\) 的号差是 \((-,+,+,+)\)，参数是固有时。左侧是静质量乘 \(g\) 上的协变加速度，右侧是四力。
+
+闵可夫斯基时空里克里斯托费尔符号为零。坐标取 \(x^0=ct\)。瞬时共动的惯性系里四速是 \((c,0,0,0)\)，正交条件使 \(f_0=0\)，空间部分是 \(m a^i=f^i\)。速率远低于光速时，固有时与坐标时在这一阶上一致，空间部分回到 \(M=m\) 为正常数、克里斯托费尔符号为零的那一条。这一阶不是一次测量。
+
+引力在这条方程里是 \(g\) 的克里斯托费尔符号，留在左侧。非引力的四力留在右侧，不写入 \(g\)。右侧任意多项可以各加一个负号移到左边。记移到左边的和为 \(f_\mu^{(s)}\)，留下的和为 \(f_\mu^{(r)}\)。原四力是这两份之和，并且 \((f_\mu^{(s)}+f_\mu^{(r)})\dot x^\mu=0\)。等式写成
+\[
+m\bigl(g_{\mu\nu}\ddot x^\nu+\Gamma_{\mu,\nu\lambda}\dot x^\nu\dot x^\lambda\bigr)-f_\mu^{(s)}=f_\mu^{(r)}.
+\]
+移过去的项与 \(g\) 并列，不进入 \(g\)。左侧成为这张洛伦兹度量上的受迫流形。受迫流形上的状态转换是这条等式的解。留下的右端为零时，这一转换是受迫流形的测地线。这些解，包括这条测地线，都是移项之前那条等式的解，所以都符合动力学方程。\(g\) 的测地线仍是原四力为零的那一条。受迫流形的测地线不改称为 \(g\) 的测地线。注~\ref{rem:forced} 写下惯性度量上的同一移项。
+
+谱在动之前、在工作点上读出，不写入随后的四力，也不写入 \(g\)。决定 \(g\) 的场方程不是本命题。
+\end{remark}
+
+\begin{remark}[受迫流形与最优]
+\label{rem:forced}
+惯性度量 \(M\) 正定。它不是命题~\ref{prop:worldline} 的 \(g\)，也不是定理~\ref{thm:metric} 的序数度规。在固定坐标卡上，等式写成
+\[
+M_{ij}\ddot q^j+\Gamma_{i,jk}\dot q^j\dot q^k=F_i.
+\]
+右端是广义力。重力、回复力、地面、关节限位，以及为目标加上的力，都写在右端。回复力不写入 \(M\)。右端全部为零、所声明的约束成立时，轨迹是 \(M\) 的测地线。
+
+右端任意多项可以各加一个负号移到左边。记移到左边的和为 \(F_i^{(s)}\)，留下的和为 \(F_i^{(r)}\)。原右端是这两份之和。等式写成
+\[
+M_{ij}\ddot q^j+\Gamma_{i,jk}\dot q^j\dot q^k-F_i^{(s)}=F_i^{(r)}.
+\]
+这一步是同一条等式的移项。移过去的项与 \(M\) 并列，不进入 \(M\)。移项之后的左侧是受迫流形。受迫流形上的状态转换是这条等式的解。留下的右端为零时，这一转换是受迫流形的测地线。这些解，包括这条测地线，都是移项之前那条等式的解，所以都符合动力学方程。\(M\) 的测地线仍只标志原右端为零、所声明的约束成立的那条路径。受迫流形的测地线不改称为 \(M\) 的测地线。注~\ref{rem:worldline} 里，洛伦兹度量上的移项是同一件事：移过去的四力与 \(g\) 并列，不进入 \(g\)，受迫流形的测地线不改称为 \(g\) 的测地线。
+
+谱在这张受迫流形上、在动之前读出，不写入随后的力，也不写入 \(M\)。工作点上的线性化谱不表示已经离开这个工作点的轨迹。
+
+通常把可以操纵的力记入 \(F_i^{(s)}\)，移到左边；不可操纵的力记入 \(F_i^{(r)}\)，留在右边。可以操纵的是执行器写得下的力，例如关节力矩和为目标加上的力。不可操纵的是重力、地面反力、粘性阻力和负载这一类。\(F_i^{(s)}\) 取遍执行器写得下的值，左侧这些等式的解合成受迫运动的解的空间。空间里的每一个解都满足移项之后的等式，因而都满足原来的动力学方程。多种最优和混合最优从这一个空间里选出。多种最优是不同读数上各自留下的路径。混合最优是把这些读数合在一条路径上留下的结果。留下哪一条由使用者选择。一次自动搜索不写成已经找到全局最优。
+
+单次最优是当前方程上留下的一个解。这个结果可能改右侧的数值，也可能改整条方程的结构。右侧的数值是下一拍的广义力。方程的结构是构型流形、惯性度量，以及等式两侧各项的位置。结构若变，谱在下一拍动之前重读，不写入随后的力，也不写入 \(M\)。因此寻找全局最优需要多节拍的完整仿真。后面各拍的右侧数值和方程结构都在这次仿真里。这次仿真还没有作为已经找到全局最优的搜索实施。
+
+打个比方。同一个人跑步，长跑的姿势和短跑的姿势不同。身体条件没有变：构型流形和惯性度量还是这一份，不可操纵的力还是这一类。变的是从受迫运动的解的空间里留下的那一个最优。长跑留下的和短跑留下的是这一个空间里的两个解。姿势的差别是这一次寻优的结果。这是一个比方，不是一次跑步的测量。人可以走出各种奇怪的姿势，还可以跳舞。这些都是解的空间的体现。身体条件还是这一份。奇怪的姿势是这一个空间里的解。跳舞是这一个空间里的一段状态转换。两者都符合原来的动力学方程。这仍是一个比方，不是一次跳舞的测量。因此，动作的涌现要得到最优的结果，需要完整周期的模拟，并且要有一个事先写好的优化目标。完整周期是这一动作走完的一圈，后面各拍的右侧数值和方程结构都在这一圈里。优化目标写到可以检验，它决定从解的空间里留下哪一个。解的空间里的其他解仍在。这次完整周期的模拟还没有作为已经找到全局最优的搜索实施。人跑着跑着调整姿势，找到一个更适合当前条件的姿势。当前条件是这一拍的右侧数值和方程结构。更适合的姿势是解的空间里、在这些条件下留下的另一个解。因此跑步也需要完整周期的寻优。这一圈走完，当前条件都在里面，才留下这一个姿势。这仍是一个比方，不是一次跑步中调整姿势的测量。动力学方程决定目标的可达性。目标事先写成一句可以检验的话。它不写入 \(M\)，也不写成一串关节角度。当前方程的解的空间里若有一个解满足它，目标在这条方程上可达。若没有一个解满足它，目标在这条方程上不可达。可以操纵的力已经取遍写得下的值。目标不可达时，方程指出要改的是它自己的形式，也就是外部条件。外部条件是留在右端的不可操纵的力 \(F_i^{(r)}\)、接触所在的那张流形，以及构型流形、惯性度量和等式两侧各项的位置。目标保持原句。改的是这一份外部条件，使新方程的解的空间里出现满足原目标的解，目标才变成可达。条件不能瞬间变。结构若变，谱在动之前重读，不写入随后的力，也不写入 \(M\)。谱的实部为正，说明当前结构在这份外部条件下站不住，要改的就是这一处结构。工作点上的线性化谱不表示已经离开这个工作点的轨迹。对可达性的判断，是读出当前方程的解的空间里有没有满足原目标的解。对可达性的追求，是目标不可达时改方程的形式，也就是外部条件，使原目标变成可达。这一判断和这一追求，已经显现出智能应有的推理能力。这一推理读的是这条方程。目标事先写好。解的空间决定达不达。不可达时，要改的外部条件由方程指出。推理不写成一串关节角度，也不写入 \(M\)。谱仍在动之前读，不写入随后的力。
+
+约束和目标可以写在这条等式旁边。把它们与尚未划定的非线性动力学放进同一次求解，没有定理。
+\end{remark}
+
+\begin{proposition}[谱–流形对偶]
+\label{prop:specman}
+对应写在构型流形 \(Q\) 的一张固定坐标卡上。\(Q\) 没有线性结构。轨迹先写成这张卡里取值于 \(\R^n\) 的函数，读谱才有定义。换一张卡，清单的变化一般是非线性的。因此下面的对应不是 \(Q\) 上轨迹的范畴等价。
+
+设 \(T>0\)，\(\omega=2\pi/T\)。\(V\) 是以 \(T\) 为周期、取值于 \(\R^n\)、平方可积的函数空间。内积是一个周期上的平均，
+\[
+c_k(f)=\frac1T\int_0^T f(t)e^{-ik\omega t}\,dt\in\C^n.
+\]
+读谱 \(R_N\) 留下 \(|k|\le N\) 的系数。写回 \(W_N\) 把这些系数加成三角多项式。截断清单上 \(R_NW_N\) 是恒等。\(W_NR_N\) 是 \(V\) 上的正交投影 \(P_N\)，不是恒等。只在误差以内接近恒等的两步，误差会叠加，不能复合成一个逆。
+
+这不是 \(Q\) 与一张只含频率的表之间的微分同胚。只保留频率、不保留相位和强度时，对应不是单的。定理~\ref{thm:metric} 的序数度规与 \(M\) 不是同一个对象。换相计数器的模不进入这一对。
+
+设 \(q\) 是这张卡上的 \(T\) 周期 \(C^1\) 曲线，\(G(t)=M(q(t))\) 满足 \(\lambda_-I\le G\le\lambda_+I\)。记
+\[
+E_G=\frac12\frac1T\int_0^T\dot q^{\mathsf T}G\dot q\,dt,
+\qquad
+E_s=\frac12\sum_k\lvert c_k(\dot q)\rvert^2.
+\]
+则 \(\lambda_-E_s\le E_G\le\lambda_+E_s\)。\(G\) 为常数矩阵 \(G_0\) 时，
+\[
+E_G=\frac12\sum_k c_k(\dot q)^{\mathsf H}G_0\,c_k(\dot q).
+\]
+\(G=I\) 时 \(E_G=E_s\)。\(G\) 沿轨道变化时，二者不必相等。
+
+
+\end{proposition}
+
+\begin{proof}
+\(\{e^{ik\omega t}\}_{k\in\Z}\) 在一个周期的复平方可积函数上、按归一化测度是标准正交基。对每个分量用帕塞瓦尔恒等式。\(f\) 实值时 \(\overline{c_k(f)}=c_{-k}(f)\)，并且
+\[
+\frac1T\int_0^T\lvert f\rvert^2=\sum_k\lvert c_k(f)\rvert^2.
+\]
+\(P_Nf\) 是留下 \(|k|\le N\) 的部分和。已经落在截断清单里的系数，写回再读谱得到原系数，故 \(R_NW_N\) 是恒等。一般的 \(f\) 先读再写得到 \(P_Nf\)。只保留频率时，同一组 \(|k|\omega\) 可以配上不同的相位，读数不同。
+
+对几乎所有 \(t\)，\(\lambda_-\lvert\dot q\rvert^2\le\dot q^{\mathsf T}G\dot q\le\lambda_+\lvert\dot q\rvert^2\)。积分并用上式，得到 \(\lambda_-E_s\le E_G\le\lambda_+E_s\)。\(G\equiv G_0\) 时，
+\[
+\frac1T\int_0^T f^{\mathsf T}G_0f\,dt
+=\sum_{k,l}\overline{c_k}^{\mathsf T}G_0c_l\cdot\frac1T\int_0^T e^{i(l-k)\omega t}\,dt
+=\sum_k c_k^{\mathsf H}G_0c_k,
+\]
+交叉项只在 \(k=l\) 时留下。取 \(n=1\)，\(f=\cos t\)，\(T=2\pi\)，\(G=1+\frac12\cos 2t\)。则 \(\frac1T\int_0^T f^2G=\frac58\)，故 \(E_G=\frac5{16}\)。同一条 \(f\) 有 \(c_{\pm1}=\frac12\)，\(E_s=\frac14\)。二者不相等，并且落在 \(\lambda_-=\frac12\)、\(\lambda_+=\frac32\) 给出的界 \(\frac18\) 与 \(\frac38\) 之间。
+
+\end{proof}
+
+\subsection{谱动力学与流形动力学}
+\label{sec:tworead}
+
+这一节的对应写在固定的一张坐标卡里。\(Q\) 上的轨迹没有线性结构。读谱依赖这张卡。换卡之后，清单的变换一般是非线性的。下面不把截断轨迹与截断清单说成 \(Q\) 上的范畴等价，也不把读谱与写回说成互逆。\(R_NW_N\) 是恒等，\(W_NR_N\) 是正交投影。注~\ref{rem:riemfour} 写下两边写几何时各自可变的量。
+
+\begin{theorem}[截断谱与周期轨迹]
+\label{thm:tworead}
+记号同命题~\ref{prop:specman}。范数由 \(\lVert f\rVert^2=\frac1T\int_0^T\lvert f\rvert^2\) 给出。\(L\) 是满足 \(c_{-k}=\overline{c_k}\) 且 \(\sum_k\lvert c_k\rvert^2<\infty\) 的系数列，内积是 \(\sum_k c_k\cdot\overline{d_k}\)。时间平移 \((T_sf)(t)=f(t+s)\)，清单上 \((D_sc)_k=e^{ik\omega s}c_k\)。\(V_N\) 是 \(|k|>N\) 的系数为零的轨迹，\(L_N\) 是相应的截断清单。二者都是实向量空间，维数 \(n(2N+1)\)。记 \(F\) 为读出全部系数的映射，\(P_N=W_NR_N\)，尾项 \(\tau_N(f)=\sum_{|k|>N}\lvert c_k(f)\rvert^2\)。
+
+(a) \(F:V\to L\) 是实希尔伯特空间的酉同构，并且 \(FT_s=D_sF\)。
+
+(b) 对每个 \(N\)，\(R_N:V_N\to L_N\) 与 \(W_N\) 互为逆，并且 \(R_NT_s=D_sR_N\)。对象是 \((V_N,T)\) 与 \((L_N,D)\)。态射是与相应平移交换的线性映射。\(\varphi\mapsto R_N\varphi R_N^{-1}\) 是两侧态射之间的双射，并保持复合与恒等。这些对象不是 \(Q\) 上的轨迹。
+
+(c) \(\lVert f-P_Nf\rVert^2=\tau_N(f)\)，并且 \(P_NT_s=T_sP_N\)。因此截断误差在时间平移下不变。
+
+(d) \(K\subset V\) 相对紧，当且仅当 \(K\) 有界，并且 \(\sup_{f\in K}\lVert f-P_Nf\rVert\to0\)。尾项一致趋于零还要加上有界。任意大的常值函数尾项为零，这个集合不相对紧。
+
+(e) 能量的界、常数矩阵时的对角式，以及 \(G=I\) 时的相等，都如命题~\ref{prop:specman}。\(G\) 沿轨道变化时，谱能量不必等于度量能量。
+
+(f) 若 \(q\) 是广义力为零时测地线方程的 \(T\) 周期解，则对任意 \(s\)，\(q(\cdot+s)\) 仍是 \(T\) 周期解，并且 \(F(q(\cdot+s))=D_sF(q)\)。这不给出切丛上的状态流与 \(D_s\) 之间的等变映射。
+\end{theorem}
+
+\begin{proof}
+\(\{e^{ik\omega t}\}\) 是归一化的标准正交基，故 \(\langle f,g\rangle=\sum_k c_k(f)\cdot\overline{c_k(g)}\)。这给出 \(F\) 保内积。对 \(c\in L\)，级数 \(\sum_k c_ke^{ik\omega t}\) 在 \(V\) 中收敛；由 \(c_{-k}=\overline{c_k}\) 它取实值，并且系数就是 \(c\)。故 \(F\) 是酉同构。
+
+代换 \(u=t+s\) 并利用周期性，\(c_k(T_sf)=e^{ik\omega s}c_k(f)\)。\(T_{-s}\) 是 \(T_s\) 的逆，平移保持范数。因此 \(FT_s=D_sF\)。这是 (a)。
+
+\(V_N\) 的元素由 \(|k|\le N\) 的系数唯一决定，\(R_N\) 在 \(V_N\) 上的逆是 \(W_N\)。由上一段，\(R_NT_s=D_sR_N\)。设 \(\varphi:V_N\to V_N\) 线性。令 \(\tilde\varphi=R_N\varphi R_N^{-1}\)。则 \(\varphi T_s=T_s\varphi\) 当且仅当 \(\tilde\varphi D_s=D_s\tilde\varphi\)。复合与恒等随 \(R_N\) 的可逆一起保持。这是 (b)。
+
+\(F\) 是酉的。截去 \(|k|>N\) 是 \(L\) 上的正交投影，故 \(P_N\) 是 \(V\) 上的正交投影，范数平方等于尾项。\(D_s\) 只乘相位，不改变 \(|k|\)，故它与截断交换，从而 \(P_N\) 与 \(T_s\) 交换。这是 (c)。
+
+设 \(K\) 相对紧，\(\varepsilon>0\)。取有限的 \(\varepsilon/3\) 网 \(g_1,\dots,g_m\)。每个 \(g_j\) 的尾项随 \(N\) 趋于零，故有 \(N_0\)，使 \(N\ge N_0\) 时每个 \(\lVert g_j-P_Ng_j\rVert\le\varepsilon/3\)。对 \(f\in K\) 取网中的 \(g_j\)，
+\[
+\lVert f-P_Nf\rVert
+\le\lVert(I-P_N)(f-g_j)\rVert+\lVert g_j-P_Ng_j\rVert
+\le\frac{2\varepsilon}3.
+\]
+相对紧集有界。反过来，设 \(K\) 有界且尾项一致趋于零。取 \(N\) 使尾项不超过 \(\varepsilon/2\)。\(P_N(K)\) 落在有限维空间里并且有界，故有有限的 \(\varepsilon/2\) 网。这些中心是 \(K\) 的 \(\varepsilon\) 网。\(V\) 完备，闭包紧。常值函数的尾项在 \(N\ge 0\) 时为零；这些函数若无界，则没有有限网。这是 (d)。
+
+(e) 已在命题~\ref{prop:specman} 的证明里。
+
+广义力为零的测地线方程右端不显含 \(t\)，故 \(q(\cdot+s)\) 仍是解，周期仍是 \(T\)。由系数的平移公式，\(F(q(\cdot+s))=D_sF(q)\)。解集不是向量空间，这个等式停在周期解上。这是 (f)。
+
+本证明没有完成的部分如下。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 切丛上的状态流与 \(D_s\) 之间的等变映射。
+\item 猜想~\ref{v12c:cb}：一般非线性流是有限维线性流的因子。一条周期轨道可以把波形放进非线性映射。无限傅里叶级数不否定这一条轨道。
+\item 给定的非线性系统是否满足定理~\ref{v12c:koop} 的常系数关系。这里没有普遍定理。
+\item 右端依赖输入的受控系统与线性时变系统。它们不再是一个线性半群。
+\item 双曲极限环的整块吸引域，再加上内部的平衡点。管状邻域上的 Floquet 坐标不代替这一条。
+\item 离开工作点之后的轨迹。工作点上的线性化谱不表示它。
+\item 哪一类坐标把测地线写成有限清单。
+\item 惯性度量与定理~\ref{thm:metric} 的序数度规何时相容。二者仍是两个对象。
+\item 把约束、目标与尚未划定的非线性动力学放进同一次求解。广义力留在右端，不写入惯性度量。注~\ref{rem:forced} 写下移项、受迫流形、解的空间、单次最优与全局最优，以及可达性。对可达性的判断和追求，已经显现出智能应有的推理能力。动力学方程决定目标是否可达。目标不可达时，要改的是方程的形式，也就是外部条件。这一注不把约束和目标放进同一次求解。
+\item \(\omega_i\) 在一般底流形上的周期，以及相位只以强度出现时的符号恢复。
+\item 猜想~\ref{v12:hl} 的余弧估计，变系数方程，多模 Prony 辨识的完整误差分析，以及猜想~\ref{v12b:resolv}。
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[线性平移谱]
+\label{prop:linshift}
+设 \(H=L^2(\R;\R^n)\)，平移 \((T_sf)(t)=f(t+s)\)。\(\hat H\) 由满足 \(g(-\xi)=\overline{g(\xi)}\) 的 \(L^2(\R;\C^n)\) 组成。乘子 \((M_sg)(\xi)=e^{i\xi s}g(\xi)\)。Plancherel 变换先在 \(L^1\cap L^2\) 上写成
+\[
+(\mathcal Ff)(\xi)=(2\pi)^{-1/2}\int_{\R}f(t)e^{-i\xi t}\,dt,
+\]
+再延拓到 \(L^2\)。
+
+对象是一个实希尔伯特空间，配上 \(\R\) 的一个强连续酉表示。态射是与该表示交换的有界线性映射。在这个定义下，\(\mathcal F\) 把 \(H\) 酉同构地映到 \(\hat H\)，并且 \(\mathcal FT_s\mathcal F^{-1}=M_s\)。同一变换作用在态射上，得到两侧的同构：它保持复合与恒等，并且一个线性映射与平移交换，当且仅当变换后的映射与乘子交换。
+
+对单个 \(f\in H\)，由平移生成的闭子空间酉等价于 \(L^2(\R,\mu_f)\)，其中 \(d\mu_f=\lvert\mathcal Ff(\xi)\rvert^2\,d\xi\)。平移对应乘以 \(e^{i\xi s}\)。这里的清单是连续测度 \(\mu_f\)，不是可数的 \(\{c_k\}\)。
+\end{proposition}
+
+\begin{proof}
+Plancherel 定理说 \(\mathcal F\) 在复 \(L^2\) 上是酉的。\(f\) 实值时 \(\overline{(\mathcal Ff)(\xi)}=(\mathcal Ff)(-\xi)\)，故像落在 \(\hat H\)。反过来，\(\hat H\) 中元素的逆变换是实值的。实值函数上，这个对应保持实内积。
+
+对 \(f\in L^1\cap L^2\)，代换 \(u=t+s\) 得到 \(\widehat{T_sf}(\xi)=e^{i\xi s}\widehat f(\xi)\)。两侧都是 \(L^2\) 上的有界算子，\(L^1\cap L^2\) 在 \(L^2\) 中稠密，故等式对一切 \(f\in H\) 成立。
+
+因此对象被送到合法的对象。态射的复合与恒等随 \(\mathcal F\) 的可逆一起保持。与 \(T_s\) 交换当且仅当与 \(M_s\) 交换。单个轨迹的平移闭包对应傅里叶支撑上的乘子，测度是 \(\lvert\mathcal Ff\rvert^2\,d\xi\)，并且 \(\lVert f\rVert^2=\int\lvert\mathcal Ff\rvert^2\,d\xi\)。
+\end{proof}
+
+\begin{remark}
+\label{rem:linshift}
+命题~\ref{prop:linshift} 只适用于 \(L^2(\R)\) 上的线性平移。测地线的解集不是向量空间，其上的时间平移不是线性作用，这条用不上。周期轨道不属于 \(L^2(\R)\)。它的谱是缓增分布里的狄拉克梳，不是定理~\ref{thm:tworead} 取极限得到的。\(M(q(t))\) 沿轨道变化时，能量仍不必等于谱能量，命题~\ref{prop:specman} 的反例仍然有效。有限长、离散、带噪声的数据由命题~\ref{prop:finwin} 写成精确恒等式加上显式余项。这条是 Plancherel 定理加上平移在傅里叶侧变成乘子这一标准事实。它不单独构成工程算法。
+\end{remark}
+
+\begin{proposition}[有限窗口的精确分解]
+\label{prop:finwin}
+设 \(T>0\)，样本是 \(f(nT)\)。连续谱与逆变换写成
+\[
+\tilde f(\theta)=\int_{\R}f(t)e^{-i\theta t}\,dt,\qquad
+f(t)=\frac1{2\pi}\int_{\R}\tilde f(\theta)e^{i\theta t}\,d\theta.
+\]
+中心窗口取 \(|n|\le M\)，\(N=2M+1\)，网格 \(\omega_k=2\pi k/(NT)\)，\(k=-M,\dots,M\)。有限离散傅里叶变换是
+\[
+X_k=\sum_{|n|\le M}f(nT)\,e^{-i\omega_k nT}.
+\]
+假设 \((H_w)\)：\(f\) 连续，\(|f(t)|\le A(1+|t|)^{-1-\delta}\)，其中 \(A>0\)、\(\delta>0\)，并且 \(|\tilde f(\theta)|\le B(1+|\theta|)^{-s}\)，其中 \(s>1\)。时域不要求 \(\delta=1\)，谱不要求带限。带限仍另写。\(s\le 1\) 时，下面用到的绝对收敛不再成立；这里没有给出此时误差不收敛的反例，只说明这条论证停住。
+
+(a) 设 \(f\) 实值且平方可积，\(\tilde f\) 在 \([-\pi/T,\pi/T]\) 外为零。令 \(\operatorname{sinc}x=\sin(\pi x)/(\pi x)\)，在 \(0\) 处取极限 \(1\)，\(\varphi_n(t)=\operatorname{sinc}((t-nT)/T)\)，\(f_M=\sum_{|n|\le M}f(nT)\varphi_n\)。则
+\[
+T\sum_{n\in\Z}|f(nT)|^2=\lVert f\rVert_2^2,
+\qquad
+\lVert f-f_M\rVert_2^2=T\sum_{|n|>M}|f(nT)|^2.
+\]
+当 \(|t|\le MT/2\) 时，
+\[
+|f(t)-f_M(t)|\le\frac{\lVert f\rVert_2}{\sqrt T}\cdot\frac{2\sqrt2}{\pi\sqrt M}.
+\]
+这个逐点界来自柯西–施瓦茨。不把 \(M^{-1/2}\) 说成最优阶。
+
+(b) 在 \((H_w)\) 下，
+\[
+X_k=\frac1T\sum_{j\in\Z}\tilde f\Bigl(\omega_k+\frac{2\pi j}T\Bigr)
+-\sum_{|n|>M}f(nT)\,e^{-i\omega_k nT}.
+\]
+\(j=0\) 的一项是 \(\tilde f(\omega_k)/T\)。其余的 \(j\) 是混叠，窗外的和是窗口误差。若谱的支集在 \([-\pi/T,\pi/T]\) 内，混叠为零。网格满足 \(|\omega_k|\le 2\pi M/((2M+1)T)<\pi/T\)。带限时误差不超过窗外绝对和，而
+\[
+\sum_{|n|>M}|f(nT)|\le\frac{2A}{\delta T(1+MT)^{\delta}}.
+\]
+\(\delta=1\) 时右边就是 \(2A/(T(1+MT))\)。
+
+(c) 窗口若改成 \(n=0,\dots,N-1\)，则在 \(k=0\) 且 \(f\ge 0\) 时，
+\[
+X_0-\frac1T\sum_{j\in\Z}\tilde f\Bigl(\frac{2\pi j}T\Bigr)
+=-\sum_{n<0}f(nT)-\sum_{n\ge N}f(nT).
+\]
+负半轴的和不随 \(N\) 改变。若这个和为正，则 \(N\to\infty\) 时差趋于 \(-\sum_{n<0}f(nT)\)，不趋于零。负半轴各项的绝对和不超过 \(A/(\delta T)\)。中心窗口的窗外绝对和不超过 \(2A/(\delta T(1+MT)^{\delta})\)，随 \(M\) 趋于零。
+
+(d) 令 \(I_k=\sum_{n\in\Z}f(nT)e^{-i\omega_k nT}\)。则
+\[
+\frac1N\sum_{k=-M}^{M}|X_k-I_k|^2
+=\sum_{r=0}^{N-1}\Biggl|\sum_{\substack{|n|>M\\ n\equiv r\pmod N}}f(nT)\Biggr|^2.
+\]
+窗外样本按模 \(N\) 折回各频点。同一条正交性给出
+\[
+\frac1N\sum_{k=-M}^{M}|X_k|^2=\sum_{|n|\le M}|f(nT)|^2.
+\]
+
+(e) 设 \(y_n=f(nT)+e_n\)，\(|n|\le M\)，\(\Delta X_k=\sum_{|n|\le M}e_n e^{-i\omega_k nT}\)。则
+\[
+\frac1N\sum_{k=-M}^{M}|\Delta X_k|^2=\sum_{|n|\le M}|e_n|^2.
+\]
+若 \(|e_n|\le q/2\)，则 \(|\Delta X_k|\le Nq/2\)。每个 \(e_n\) 都等于 \(q/2\) 时，\(k=0\) 取到等号。若诸 \(e_n\) 独立、均值为零、方差为 \(\sigma^2\)，则 \(|\Delta X_k|^2\) 的期望是 \(N\sigma^2\)。把每个误差写成 \([-q/2,q/2]\) 上的均匀分布时，\(\sigma^2=q^2/12\)。这是误差模型，不是一只转换器的实测。
+
+(f) 在 \((H_w)\) 下，\(|\omega_k|<\pi/T\) 时，
+\[
+\Bigl|X_k-\frac{\tilde f(\omega_k)}T\Bigr|
+\le\frac{2B}{s-1}\min\Bigl\{\frac1\pi,\ \frac{s\,T^{s-1}}{\pi^s}\Bigr\}
++\frac{2A}{\delta T(1+MT)^{\delta}}.
+\]
+前一项是混叠，后一项是窗外尾项。带限时混叠为零。\(T\to 0\) 时，混叠这一项里的第二种估计按 \(T^{s-1}\) 下降；\(s>1\) 用在这个指数上。浮点舍入不写入这条界，这里不给依赖于实现的常数。固定 \(T\) 而令 \(M\to\infty\)，消失的只是窗口项。极限是周期化以后的谱 \(\frac1T\sum_j\tilde f(\omega+2\pi j/T)\)，不是 \(\tilde f(\omega)/T\)，除非带外的像为零。这不是命题~\ref{prop:linshift} 的极限，也不是定理~\ref{thm:tworead} 的极限。
+
+以上每一步都是线性恒等式，余项显式写出，再用三角不等式相加。这里不把两侧说成精度 \(\varepsilon\) 以内的互译。这条不替换定理~\ref{thm:tworead}：那边是周期轨迹，这边是直线上的采样。
+\end{proposition}
+
+\begin{proof}
+\(\tilde\varphi_0\) 是 \([-\pi/T,\pi/T]\) 上高度为 \(T\) 的指示函数。按这条谱的 Plancherel 恒等式，\(\lVert\varphi_n\rVert_2^2=T\)，不同的 \(n\) 只差一个相位，内积为零。带限函数等于样本与这组 \(\varphi_n\) 的和，这是香农–惠特克采样定理，级数在 \(L^2\) 中收敛。帕塞瓦尔给出 (a) 的两个等号。\(f_M\) 是有限个正交方向上的投影，故尾部能量不超过 \(\lVert f\rVert_2^2\)。
+
+当 \(|t|\le MT/2\) 且 \(|n|>M\) 时，\(|t/T-n|\ge|n|-M/2\ge|n|/2\)，故 \(|\varphi_n(t)|\le 2/(\pi|n|)\)。于是
+\[
+\sum_{|n|>M}\varphi_n(t)^2
+\le\frac{8}{\pi^2}\sum_{n>M}\frac1{n^2}
+\le\frac{8}{\pi^2 M},
+\]
+其中 \(\sum_{n>M}n^{-2}\le\int_M^{\infty}x^{-2}\,dx=1/M\)。柯西–施瓦茨加上尾部样本能量不超过 \(\lVert f\rVert_2^2/T\)，得到逐点界。
+
+令 \(g(t)=f(t)e^{-i\omega t}\)，\(P(x)=\sum_n g(x+nT)\)。对 \(x\in[0,T]\) 且 \(|n|\ge 2\)，\(|x+nT|\ge |n|T/2\)，故 \(\sup|g(x+nT)|\le A(1+|n|T/2)^{-1-\delta}\)。\(\delta>0\) 使这个上界可和，Weierstrass 判别给出 \([0,T]\) 上的一致收敛，\(P\) 连续且以 \(T\) 为周期。一致收敛允许逐项积分，\(P\) 的傅里叶系数是 \(\tilde f(\omega+2\pi j/T)/T\)。\(s>1\) 使这些系数绝对可和，对应的傅里叶级数一致收敛到一个连续的周期函数。两个连续周期函数的傅里叶系数相同，则它们相等。取 \(x=0\)：
+\[
+\sum_{n\in\Z}f(nT)e^{-i\omega nT}
+=\frac1T\sum_{j\in\Z}\tilde f\Bigl(\omega+\frac{2\pi j}T\Bigr).
+\]
+连续性用在这一步：只在 \(L^1\) 里，等式只对几乎所有 \(x\) 成立，样本 \(f(nT)\) 没有意义。左边减去 \(|n|>M\) 即得 (b) 的恒等式。带限且 \(|\omega|<\pi/T\) 时，\(j\ne 0\) 的项为零。递减函数的和用积分比较：
+\[
+\sum_{n\ge M+1}(1+nT)^{-1-\delta}
+\le\int_M^{\infty}(1+tT)^{-1-\delta}\,dt
+=\frac1{\delta T(1+MT)^{\delta}}.
+\]
+两侧合起来是 \(2A/(\delta T(1+MT)^{\delta})\)。
+
+(c) 把无限和分成 \(n<0\)、窗内和 \(n\ge N\)。\(f\ge 0\) 且频率为零时，相位都是 \(1\)。负半轴的和
+\[
+\sum_{n\ge 1}(1+nT)^{-1-\delta}
+\le\int_0^{\infty}(1+tT)^{-1-\delta}\,dt
+=\frac1{\delta T}
+\]
+不依赖 \(N\)。
+
+(d) 的左边是窗外样本的离散傅里叶变换。\(k\) 跑过 \(-M,\dots,M\) 时，
+\[
+\sum_{k=-M}^{M}e^{-2\pi i km/N}
+\]
+在 \(N\) 整除 \(m\) 时等于 \(N\)，否则为零。展开平方即按余类折叠。窗内的帕塞瓦尔是同一条。
+
+(e) 的均方恒等式仍是这条正交性。三角不等式给出 \(Nq/2\)。独立性消去交叉项的期望，每个相位的模是 \(1\)。长度为 \(q\) 的均匀分布，方差是 \(q^2/12\)。
+
+(f) 的窗口项来自上面的积分。记 \(\Delta=\pi/T\)，\(E(\omega)\) 为 \(j\ne 0\) 的和。\(|\omega|\le\pi/T\) 且 \(j\ne 0\) 时，\(|\omega+2\pi j/T|\ge\Delta|j|\)，故
+\[
+|E(\omega)|\le\frac{2B}T\sum_{j\ge 1}(1+\Delta j)^{-s}.
+\]
+递减比较给出
+\[
+\sum_{j\ge 1}(1+\Delta j)^{-s}
+\le(1+\Delta)^{-s}+\frac{(1+\Delta)^{1-s}}{\Delta(s-1)}.
+\]
+同一和也不超过 \(\int_0^{\infty}(1+\Delta x)^{-s}\,dx=1/(\Delta(s-1))\)，于是 \(|E|\le 2B/(\pi(s-1))\)。再用 \(1+\Delta\ge\Delta\)，括号不超过 \(s\Delta^{-s}/(s-1)\)，得到 \(|E|\le 2sB\,T^{s-1}/(\pi^s(s-1))\)。两式都成立，取较小者。\(M\to\infty\) 只使窗口项趋于零，混叠项保持不变。
+\end{proof}
+
+\begin{remark}
+\label{rem:finwin}
+检验函数 \(f(t)=\operatorname{sinc}^2(t/(2T))\) 的谱是三角形：\(|\theta|\le\pi/T\) 时 \(\tilde f(\theta)=2T(1-T|\theta|/\pi)\)，其外为零。它满足带限，也满足 \((H_w)\)，其中 \(\delta=1\)。包络常数取 \(A=\max(4,\,16T^2/\pi^2)\)：\(|t|\le 1\) 时用 \(|f|\le 1\)，\(|t|\ge 1\) 时用 \(|\operatorname{sinc}u|\le 1/(\pi|u|)\)。\(T=0.5,1,2\) 时，\(|n|\le 20000\) 的样本能量 \(T\sum|f(nT)|^2\) 是 \(0.66666667\)、\(1.33333333\)、\(2.66666667\)，与三角形谱的 Plancherel 值 \(4T/3\) 一致。
+
+\(T=1\)、\(A=4\)，\(M=8,16,32,64\) 时，\(\max_k|X_k-\tilde f(\omega_k)/T|\) 是 \(5.040224\times 10^{-2}\)、\(2.529749\times 10^{-2}\)、\(1.266103\times 10^{-2}\)、\(6.332059\times 10^{-3}\)。对应的界 \(2A/(T(1+MT))\) 是 \(8/9\)、\(8/17\)、\(8/33\)、\(8/65\)。误差除以界是 \(0.0567\)、\(0.0538\)、\(0.0522\)、\(0.0514\)。\(M\) 每加一倍，误差乘 \(0.5019\)、\(0.5005\)、\(0.5001\)。这次读数里的误差按 \(1/M\) 下降，并且落在界内。样本 \(f(nT)=\operatorname{sinc}^2(n/2)\) 不依赖 \(T\)，所以 \(T=0.25,0.5,2\) 的误差与 \(T=1\) 相同。\(T=2\)、\(M=8\) 时 \(A=16\cdot 4/\pi^2\)，界是 \(0.381445\)，误差仍是 \(5.040224\times 10^{-2}\)，比值 \(0.1321\)，是这组里最大的比值。
+
+同一函数、\(T=1\)，单侧窗口 \(n=0,\dots,N-1\) 在 \(M=8,16,32,64,128\) 的最大误差是 \(0.512649\)、\(0.506331\)、\(0.503166\)、\(0.501583\)、\(0.500792\)。中心窗口的最大误差是 \(0.05040224\)、\(0.02529749\)、\(0.01266103\)、\(0.006332059\)、\(0.003166223\)。单侧误差停在 \(1/2\) 附近。
+
+同一函数、\(T=1\)，\(|t|\le MT/2\) 上的逐点误差在 \(M=8,16,32,64\) 是 \(3.233707\times 10^{-4}\)、\(9.034616\times 10^{-5}\)、\(2.374115\times 10^{-5}\)、\(6.075584\times 10^{-6}\)，除以 (a) 的界不超过 \(0.0009\)。界成立。这次读数不说明 \(2\sqrt2/\pi\) 是锐的。
+
+\(M=16\)、\(|n|\le 4000\) 时，(d) 两侧的相对差是 \(-3.1\times 10^{-14}\)。窗内帕塞瓦尔两侧相同。\(M=32\)、\(q=0.002\)、每个 \(e_n=q/2\) 时，\(|\Delta X_k|\) 的最大值等于 \(Nq/2=0.065\)。种子 \(0\)、\(4000\) 次，正态噪声的 \(|\Delta X_k|^2\) 对 \(k\) 的平均是 \(2.171327\times 10^{-5}\)，均匀噪声是 \(2.170641\times 10^{-5}\)，期望 \(Nq^2/12=2.166667\times 10^{-5}\)。
+
+非带限的检验取 \(h(t)=e^{-|t|}\)，\(\tilde h(\theta)=2/(1+\theta^2)\)。\(\sup(1+|t|)^2 e^{-|t|}=4/e\)，故 \(\delta=1\)、\(A=4/e\)。\(\sup(1+|\theta|)^2\cdot 2/(1+\theta^2)=4\)，在 \(|\theta|=1\) 取到，故 \(s=2\)、\(B=4\)。\(B=2\) 不满足这条包络。\(T=1\)、\(M=8,16,32,64\) 时，最大误差是 \(0.259941\)、\(0.268399\)、\(0.273084\)、\(0.275555\)，(f) 的界是 \(1.948143\)、\(1.794259\)、\(1.710322\)、\(1.666416\)。\(T=0.5,0.25,0.1\) 与同样的四个 \(M\) 上，误差都不超过这条界；最大的比值是 \(T=0.1\)、\(M=8\) 的 \(0.5165\)。\(\omega=0\) 处的混叠在 \(T=1,0.5,0.25,0.1,0.05\) 是 \(0.162695\)、\(0.082359\)、\(0.041309\)、\(0.016538\)、\(0.008270\)，与 \(T\) 成比例。误差不随 \(M\) 趋于零，剩下的是混叠。
+
+\end{remark}
+
+\begin{proposition}[有限窗的精确分解]
+\label{prop:win}
+设 \((H_w)\) 仍如命题~\ref{prop:finwin}。窗 \(w_n\)（\(|n|\le M\)）对称，\(w_0=1\)，并且 \(0\le w_n\le 1\)。记 \(L=M+1\)。补窗在窗内是 \(c_n=1-w_n\)，窗外是 \(c_n=1\)。窗化变换与整条采样的变换是
+\[
+X^w(\omega)=\sum_{|n|\le M}w_n f(nT)\,e^{-i\omega nT},\qquad
+F(\omega)=\sum_{n\in\Z}f(nT)\,e^{-i\omega nT}.
+\]
+\(F=\tilde f/T+E\)，\(E\) 是命题~\ref{prop:finwin} 的混叠。窗的变换记为 \(W(\omega)=\sum_{|n|\le M}w_n e^{-i\omega nT}\)。
+
+(a) 对任意这样的有限窗，
+\[
+X^w(\omega)=F(\omega)-R_w(\omega),\qquad
+R_w(\omega)=\sum_{n\in\Z}c_n f(nT)\,e^{-i\omega nT}.
+\]
+矩形窗的 \(c_n\) 就是窗外的指示，\(R_w\) 回到命题~\ref{prop:finwin} 的尾项。
+
+(b) 
+\[
+X^w(\omega)=\frac{T}{2\pi}\int_{-\pi/T}^{\pi/T}F(\theta)\,W(\omega-\theta)\,d\theta.
+\]
+代入 \(F=\tilde f/T+E\)。因为 \(w_0=1\)，\(\int W=2\pi/T\)，常数项是 \(\tilde f(\omega)/T\)。于是
+\[
+X^w(\omega)-\frac{\tilde f(\omega)}T
+=\frac1{2\pi}\int_{-\pi/T}^{\pi/T}\bigl(\tilde f(\theta)-\tilde f(\omega)\bigr)W(\omega-\theta)\,d\theta
++\frac{T}{2\pi}\int_{-\pi/T}^{\pi/T}E(\theta)\,W(\omega-\theta)\,d\theta.
+\]
+旁瓣的差别来自 \(W\) 的振荡抵消。\(\sum|f(nT)|\) 这种绝对值和看不出两种窗的旁瓣哪一个更低。
+
+(c) Hann 窗 \(w_n=\frac12\bigl(1+\cos(\pi n/L)\bigr)\)。令 \(a=\pi/L\)，\(\nu=\omega T\)，矩形核 \(D(\nu)=\sum_{|n|\le M}e^{-i\nu n}\)。则
+\[
+W_H(\nu)=\frac12 D(\nu)+\frac14 D(\nu-a)+\frac14 D(\nu+a).
+\]
+时域上，\(X^H\) 是矩形窗变换在 \(\omega\) 与 \(\omega\pm a/T\) 的 \(\frac12,\frac14,\frac14\) 组合。\(w_M=\frac12\bigl(1+\cos(\pi M/L)\bigr)\) 不为零。
+
+(d) 设 \(\sum_n n^2|f(nT)|<\infty\)。指数衰减满足这一条；\((H_w)\) 要 \(\delta>2\) 才推出它。\(\delta\le 2\) 时这一款不从 \((H_w)\) 得出。此时
+\[
+X^H(\omega)=F(\omega)+\frac{\pi^2}{4L^2 T^2}F''(\omega)-\varepsilon(\omega),
+\]
+\[
+|\varepsilon(\omega)|
+\le\sum_{|n|>M}|f(nT)|
++\frac{\pi^2}{4M^2}\sum_{|n|>M}n^2|f(nT)|
++\frac{\pi^4}{48 L^4}\sum_{|n|\le M}n^4|f(nT)|.
+\]
+导数是对 \(\omega\) 的导数。
+
+(e) 对称窗在 \(n=0\) 附近若 \(w_n=1-\kappa n^2/L^2+O(n^4/L^4)\)，主项的系数是 \(\kappa/(L^2 T^2)\)。矩形窗 \(\kappa=0\)。Hann 窗 \(\kappa=\pi^2/4\)。Kaiser 窗用修正贝塞尔函数 \(I_0,I_1\)，
+\[
+w_n=\frac{I_0\bigl(\beta\sqrt{1-(n/L)^2}\bigr)}{I_0(\beta)}
+\]
+的曲率是 \(\kappa=\beta I_1(\beta)/(2I_0(\beta))\)。\(\beta=0\) 时 \(w_n=1\)，\(\kappa=0\)。离散 Kaiser 窗没有写成有限闭式。这里不写旁瓣衰减的设计近似式。
+
+把 \(L\) 换成 \(N/2\) 之后，高斯峰的领头项是 \(-\kappa/(\pi^2 s_b^2)\)。Hann 窗这项是 \(-1/(4s_b^2)\)。它写在 (h)，等号不在这一步成立。
+
+(f) 对 Kaiser 窗和 \(|n|\le M\)，
+\[
+w_n=1-\kappa\frac{n^2}{L^2}+\rho_n,\qquad
+0\le\rho_n\le C\frac{n^4}{L^4},
+\]
+其中 \(\kappa=\beta I_1(\beta)/(2I_0(\beta))\)，\(C=(\beta^2/4-\kappa)/2\)。这是离散窗的泰勒余项，不用连续傅里叶变换。Hann 窗按 (d) 的写法，余项 \(r_n\) 同样非负。两窗的四次余项同号。
+
+(g) 设窗对称，窗外为零，并且对 \(|n|\le M\)，
+\[
+w_n=1-\kappa\frac{n^2}{L^2}+\rho_n,\qquad |\rho_n|\le C\frac{n^4}{L^4}.
+\]
+再设 \(\sum_n n^2|f(nT)|<\infty\)。\((H_w)\) 只在 \(\delta>2\) 时推出这个和；\(\delta\le 2\) 时这一款不从 \((H_w)\) 得出。记 \(\Lambda_2=\sum_n n^2|f(nT)|\)。则对一切 \(\omega\)，
+\[
+X^w(\omega)=F(\omega)+\frac{\kappa}{L^2T^2}F''(\omega)-\varepsilon(\omega),
+\]
+\[
+\varepsilon(\omega)
+=-\sum_{|n|>M}\Bigl(\kappa\frac{n^2}{L^2}-1\Bigr)f(nT)\,e^{-i\omega nT}
+-\sum_{|n|\le M}\rho_n f(nT)\,e^{-i\omega nT},
+\]
+\[
+|\varepsilon(\omega)|
+\le\frac{1+\kappa}{M^2}\sum_{|n|>M}n^2|f(nT)|
++\frac{C}{L^4}\sum_{|n|\le M}n^4|f(nT)|.
+\]
+右边记为 \(E_w\)，它不依赖 \(\omega\)。矩形窗是 \(\kappa=0\)、\(\rho_n=0\)，\(\varepsilon\) 回到窗外尾项。Hann 窗取 \(\kappa=\pi^2/4\)、\(C=\pi^4/48\)。Kaiser 窗取 (f) 的 \(\kappa\) 与 \(C\)。再由 \(F=\tilde f/T+E\) 与 \(|F''|\le T^2\Lambda_2\)，
+\[
+\Bigl|X^w(\omega)-\frac{\tilde f(\omega)}T\Bigr|
+\le|E(\omega)|+\frac{\kappa\Lambda_2}{L^2}+E_w.
+\]
+曲率项是 \(\kappa\) 的一次项，只按 \(1/L^2\) 下降。
+
+(h) 改记 \(\nu=\omega T\)，\(F\) 与 \(X^w\) 对 \(\nu\) 求导。对每个使 \(F(\nu)\ne 0\) 的 \(\nu\)，令 \(\rho(\nu)=-F''(\nu)/F(\nu)\)。则
+\[
+\Bigl|\frac{X^w(\nu)}{F(\nu)}-1+\frac{\kappa\,\rho(\nu)}{L^2}\Bigr|
+\le\frac{E_w}{|F(\nu)|}.
+\]
+峰形从 \(\rho(\nu)\) 进入，也从 \(E_w/|F(\nu)|\) 进入。若 \(F>0\) 且 \(F'(\nu_0)=0\)，则 \(\rho(\nu_0)=-(\log F)''(\nu_0)\)。高斯峰 \(F(\nu)=H\exp\bigl(-(\nu-\nu_0)^2/(2\sigma^2)\bigr)\) 的 \(\rho\) 恒为 \(1/\sigma^2\)。再设 \(\sigma=\sigma_b\cdot 2\pi/N\)，并把 \(L\) 换成 \(N/2\)，领头项才是 \(-\kappa/(\pi^2\sigma_b^2)\)。Hann 窗是 \(-1/(4\sigma_b^2)\)。\(\beta=6\) 时 \(\kappa/\pi^2=0.277324\)，领头项是 \(-0.277324/\sigma_b^2\)。这一步用了 \(L=N/2\)。
+
+(i) 设 \(F\) 为实值，\(\nu_F\) 是它的全局最大点，\(F_{\max}=F(\nu_F)>0\)。设区间 \(I=[\nu_F-r,\nu_F+r]\) 上 \(0\le\kappa\rho/L^2\le 1\)，\(X^w\) 的一个全局最大点 \(\nu^*\) 落在 \(I\) 里，并且 \(|\rho(\nu)-\rho(\nu_F)|\le\ell|\nu-\nu_F|\)。记 \(\rho_F=\rho(\nu_F)\)，\(\rho_-=\inf_I\rho\)。则
+\[
+F_{\max}\Bigl(1-\frac{\kappa\rho_F}{L^2}\Bigr)-E_w
+\le\max X^w
+\le F_{\max}\Bigl(1-\frac{\kappa\rho_-}{L^2}\Bigr)+E_w.
+\]
+右边减左边不超过 \(\kappa\ell r F_{\max}/L^2+2E_w\)。若对一切 \(|\nu-\nu_F|>r\)，
+\[
+F(\nu)+\frac{\kappa|F''(\nu)|}{L^2}+E_w
+<F_{\max}\Bigl(1-\frac{\kappa\rho_F}{L^2}\Bigr)-E_w,
+\]
+则最大点必落在 \(I\) 里。高斯峰的 \(\ell=0\)，括号宽度只剩 \(2E_w\)。
+\end{proposition}
+
+\begin{proof}
+(a) 窗外把 \(w_n\) 写成 \(0\)。于是对一切 \(n\) 都有 \(w_n=1-c_n\)，故 \(X^w=\sum_n(1-c_n)f(nT)e^{-i\omega nT}=F-R_w\)。
+
+(b) 样本由一个周期上的逆变换收回，因子是 \(T/(2\pi)\)。乘上 \(w_n\) 后再求和，就是 \(F\) 与 \(W\) 的周期卷积。
+
+(c) \(\frac12\cos(an)=\frac14 e^{ian}+\frac14 e^{-ian}\)，每一项把矩形核移过 \(\pm a\)。
+
+(d) \(1-w_n=\sin^2 u_n\)，\(u_n=\pi n/(2L)\)。令 \(q_n=u_n^2\)。在 \(|u|\le\pi/2\) 上，\(0\le u^2-\sin^2 u\le u^4/3\)：函数 \(u^4/3-u^2+\sin^2 u\) 在 \(0\) 处为零，二阶导数是 \(4(u^2-\sin^2 u)\ge 0\)。于是窗内 \(c_n=q_n-r_n\)，\(0\le r_n\le u_n^4/3\)。\(\sum n^2 f(nT)e^{-i\omega nT}=-F''(\omega)/T^2\)，故 \(\sum q_n f(nT)e^{-i\omega nT}=-(\pi^2/(4L^2 T^2))F''(\omega)\)。代回 (a)，余项的界来自 \(|1-q_n|\le 1+q_n\)、\(q_n\le\pi^2 n^2/(4M^2)\) 和 \(r_n\le\pi^4 n^4/(48 L^4)\)。
+
+(e) Kaiser 窗的一阶展开用 \(I_0(\beta\sqrt{1-s})=I_0(\beta)-(\beta s/2)I_1(\beta)+O(s^2)\)，\(s=(n/L)^2\)。\(\beta=0\) 时 \(I_0(0)=1\)，窗恒为 \(1\)。
+
+(f) 令 \(\psi(x)=I_0(\beta\sqrt x)/I_0(\beta)=\sum_{k\ge 0}a_k x^k\)，\(a_k=(\beta^2/4)^k/((k!)^2 I_0(\beta))>0\)。\(\varphi(s)=\psi(1-s)\) 就是 Kaiser 窗在 \(s=(n/L)^2\) 处的值。\(I_0'=I_1\)，\(I_1'(z)=I_0(z)-I_1(z)/z\)。对 \(G(x)=I_0(\beta\sqrt x)\) 求导，\(G'(1)=\beta I_1(\beta)/2\)，\(G''(1)=(\beta^2/4)I_0(\beta)-(\beta/2)I_1(\beta)\)。故 \(\varphi'(0)=-\kappa\)，\(\varphi''(0)=\beta^2/4-\kappa\)。\(\psi''\) 的幂级数系数非负，所以 \(\psi''\) 在 \([0,1]\) 上递增，\(\varphi''\) 在 \([0,1]\) 上非负并且在 \(0\) 处最大。拉格朗日余项给出 \(\varphi(s)=1-\kappa s+\frac12\varphi''(\xi)s^2\)，余项落在 \([0,\frac12\varphi''(0)s^2]\)。
+
+(g) 窗内 \(c_n=\kappa n^2/L^2-\rho_n\)，窗外 \(c_n=1\)。把 \(\sum_n n^2 f(nT)e^{-i\omega nT}=-F''(\omega)/T^2\) 补进窗外再减回去，就得到 \(\varepsilon\) 的表达式。\(|n|>M\) 时 \(1\le n^2/M^2\)，并且 \(L\ge M\)，故 \(|1-\kappa n^2/L^2|\le(1+\kappa)n^2/M^2\)。三角不等式给出 \(E_w\)。曲率项的界是 \(|\kappa F''/(L^2T^2)|\le\kappa\Lambda_2/L^2\)。
+
+(h) 由 (g)，\(X^w-F=\kappa F''_\nu/L^2-\varepsilon\)，再除以 \(F(\nu)\)。\(F'=0\) 时 \((\log F)''=F''/F\)。高斯峰的对数是二次多项式，\(\rho\) 是常数。\(L=N/2\) 与 \(\sigma=\sigma_b\cdot 2\pi/N\) 合起来是 \(L^2\sigma^2=\pi^2\sigma_b^2\)。
+
+(i) 最大点不一定在 \(\nu_F\)，故 \(\max X^w\ge X^w(\nu_F)\)，下界来自 (h)。上界用 \(\nu^*\) 处的同一恒等式。\(0\le 1-\kappa\rho(\nu^*)/L^2\le 1-\kappa\rho_-/L^2\)，并且 \(F(\nu^*)\le F_{\max}\)。宽度用 \(\rho_F-\rho_-\le\ell r\)。区间外的点若满足所写的严格不等式，就不能超过 \(X^w(\nu_F)\) 的下界。
+\end{proof}
+
+\begin{remark}
+\label{rem:win}
+检验仍取 \(f(n)=e^{-|n|}\)，即 \(T=1\)。\(M=16,32,64,128\) 时，(a) 与 (c) 的两端差都在 \(5\times 10^{-16}\) 以内。\(\beta=6\) 时 \(\kappa=2.737078\)。Hann 窗的实测偏差减去曲率主项，再乘 \(L^4\)，这四个 \(M\) 是 \(94.206\)、\(96.548\)、\(97.196\)、\(97.365\)。余项除以 (d) 的界是 \(0.9668\)、\(0.9910\)、\(0.9977\)、\(0.9994\)。
+
+\(M=32\) 时，\(|W|/W(0)\) 的第一旁瓣：矩形窗 \(-13.25\,\mathrm{dB}\)，位置 \(0.13833\)；Hann 窗 \(-31.47\,\mathrm{dB}\)，位置 \(0.22489\)；Kaiser 窗 \(-43.53\,\mathrm{dB}\)，位置 \(0.22646\)。\(M=64\) 时是 \(-13.26\)、\(-31.47\)、\(-43.67\,\mathrm{dB}\)。不把 Kaiser 窗写成 \(-60\,\mathrm{dB}\)。\(\nu\ge 1\) 上 Hann 窗的最大旁瓣，\(M=32\) 是 \(-71.19\,\mathrm{dB}\)，\(M=64\) 是 \(-89.91\,\mathrm{dB}\)，随 \(M\) 下降，不是一条固定的地板。
+
+时间上的高斯样本 \(\exp(-n^2/(2\sigma^2))\)，宽度按 \(s_b\) 个频率分辨率来取。\(s_b=4\)、\(M=128\) 时，Hann 窗的峰值相对偏差是 \(-0.015266\)，领头项 \(-1/(4 s_b^2)=-0.015625\)。\(s_b=2\)、\(M=128\) 时实测 \(-0.058325\)，领头项 \(-0.0625\)。\(s_b\) 不大时这项只是估计。
+
+\(M=64\)、\(\beta=6\) 时，(f) 的夹逼成立，余项除以上界的最大值是 \(0.999847\)。\(\kappa=2.737077913\)，\(C=3.131461\)。端点 \(w_M=0.019250\)，而 \(1/I_0(6)=0.014873\)。样本 \(e^{-n^2/(2\cdot 8^2)}\)、求和到 \(|n|\le 800\) 时，(g) 的恒等式差在 \(4\times 10^{-15}\) 以内。Hann 与 Kaiser 的 \(|\varepsilon|\) 是 \(0.02733\)、\(0.04121\)，界是 \(0.02801\)、\(0.04323\)。相对偏差是 \(-0.036013\)、\(-0.039406\)，\(-\kappa\rho/L^2\) 是 \(-0.037376\)、\(-0.041461\)。\(\rho=64=\tau^2\)。
+
+\(x_n=(1/2)^{|n|}\) 的谱是 \((1-r^2)/(1-2r\cos\nu+r^2)\)，\(r=1/2\)，峰顶曲率比是 \(2r/(1-r)^2=4\)。解析值 \(\rho(0.1)=3.595481\)，\(\rho(0.3)=1.230480\)。\([0,0.3]\) 上差分斜率的最大绝对值是 \(13.384\)。\(M=32\) 时 \(E_w=7.921596\times 10^{-4}\)，一致估计的最大残差是 \(7.641253\times 10^{-4}\)。最大点仍在 \(0\)，\(X\) 的最大值是 \(2.970603\)。半宽 \(0.1,0.2,0.3\) 的括号是 \([2.969047,\,2.973682]\)、\([2.969047,\,2.981584]\)、\([2.969047,\,2.991514]\)，宽度是 \(0.004634\)、\(0.01254\)、\(0.02247\)。三档都满足 (i) 的充分条件，最大值都落在括号里。连续模型 \(H/(1+(\nu/\gamma)^2)\) 的曲率比是 \(2(\gamma^2-3\nu^2)/(\gamma^2+\nu^2)^2\)，在 \(|\nu|=\gamma/\sqrt3\) 变号。\(\nu=1\) 处 Kaiser 窗的读数，\(M=32\) 是 \(-62.87\,\mathrm{dB}\)，\(M=64\) 是 \(-65.36\,\mathrm{dB}\)。第一旁瓣仍是上面的 \(-43.53\,\mathrm{dB}\)，不写成 \(-57\,\mathrm{dB}\)。
+
+\end{remark}
+
+\begin{remark}
+\label{rem:riemfour}
+黎曼用可变的频率和相位描述几何。定理~\ref{thm:metric} 的序数度规里，度规因子是频率比，相位是这根轴的时间原点。沿轴改变计数器的模，改的就是这个频率。黎曼空间的这一种描述既可以用变频来实现，也可以用相位比例推移来实现。变频写下的度规因子，是等序数一步所含主时钟拍数的频率比。相位比例推移是频率保持不变时的移相：移过的时长等于相位比例除以频率；这个比例沿轴按同一个因子改变时，序数的微分乘上这个因子，等序数一步所含的拍数与变频写下的是同一个比。各只计数器加上同一个偏移，只推移共同时间，相对序数不动，度规因子不改。含有积分项的计数不作这种推移。这两件事写的是量波程的序数度规。广义力为零时，轨迹是惯性度量 \(M\) 的测地线：每一条钟的强度保持不变，相位按 \(\omega t+\Delta\varphi\) 前进。频率和相位是这一侧写几何的两个量。
+
+傅里叶用可变的系数和相位描述几何。命题~\ref{prop:specman} 在固定坐标卡上保留频率，送过去的是强度和相位。所保留的频率是那组钟。同相强度、正交强度和移相写成这条读数的形状。系数和相位是这一侧写几何的两个量。这不是 \(Q\) 上轨迹的范畴等价。
+
+相位是两边共用的量。广义力为零时，强度不随这条自由读数改变，系数的变化留在傅里叶这一侧。惯性度量仍是动能的质量矩阵。序数度规的频率比是另一条。\(M\) 一变，清单上的频率、相位和强度可以一起变。这是几何变形写成钟程序的变形，反方向不是单的。
+\end{remark}
+
+
+\providecommand{\Q}{\mathbb{Q}}
+\part{补篇：新增推演}
+
+本篇把前面三部分尚未写成定理的几处补上。第~\ref{v12:pool} 节把摘要里不作证明的“波池”在一维情形写成定理。第~\ref{v12:calculus} 节给出钟的清单上的算子演算，把“含积分项不作时间推移”写成精确的等式。第~\ref{v12:laplace} 节推广定理~\ref{thm:laplace}。第~\ref{v12:eik} 节给出程函公理的精确适用范围。第~\ref{v12:sph} 节给出任意维球面波的次数与实根分类。第~\ref{v12:truncsec} 节给出周期记录的最优截断。第~\ref{v12:crb} 节给出时间几何的信息界。第~\ref{v12:primes} 节与第~\ref{v12:arcs} 节回到时间代数。
+
+\section{一维时间波池}
+\label{v12:pool}
+
+摘要说时间数学是一个只在时间里展开的多维波池，并说明本稿不作形式化证明。一维情形可以完全写出。
+
+\begin{theorem}[一维时间波池]
+\label{v12:string}
+设 \(L,c>0\)，\(k_n=n\pi/L\)，\(\omega_n=ck_n\)。设 \(\varphi\in H_0^{1}(0,L)\)，\(\psi\in L^{2}(0,L)\)。则
+\[
+u_{tt}=c^{2}u_{xx},\quad u(0,t)=u(L,t)=0,\quad u(x,0)=\varphi,\quad u_t(x,0)=\psi
+\]
+在能量意义下有唯一解
+\begin{equation}
+\label{v12:series}
+u(x,t)=\sum_{n\ge 1}\sin(k_nx)\,\operatorname{Re}\bigl(z_ne^{i\omega_nt}\bigr),
+\qquad z_n=a_n-ib_n,
+\end{equation}
+其中
+\[
+a_n=\frac{2}{L}\int_0^L\varphi(x)\sin(k_nx)\,\dd x,\qquad
+b_n=\frac{2}{L\omega_n}\int_0^L\psi(x)\sin(k_nx)\,\dd x.
+\]
+并且
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 每个 \(n\) 是一条记录：频率 \(\omega_n\)，同相强度 \(a_n\)，正交强度 \(-b_n\)，空间剖面 \(\sin(k_nx)\)。同相强度是初始位移的第 \(n\) 个正弦系数，正交强度是初始速度除以 \(\omega_n\) 的第 \(n\) 个正弦系数的相反数。
+\item \(u(x,t+2L/c)=u(x,t)\)。
+\item 设 \(\tilde\varphi,\tilde\psi\) 是 \(\varphi,\psi\) 的奇延拓，再以 \(2L\) 为周期延拓。则
+\[
+u(x,t)=\frac12\bigl[\tilde\varphi(x+ct)+\tilde\varphi(x-ct)\bigr]+\frac{1}{2c}\int_{x-ct}^{x+ct}\tilde\psi(\xi)\,\dd\xi .
+\]
+墙上的反射就是奇延拓。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\(\{\sin(k_nx)\}_{n\ge1}\) 是 \(L^{2}(0,L)\) 的正交基，每一项 \(\sin(k_nx)\cos(\omega_nt)\) 与 \(\sin(k_nx)\sin(\omega_nt)\) 满足方程与边界条件，初值分别给出 \(a_n\) 与 \(b_n\)。\(\operatorname{Re}\bigl((a_n-ib_n)e^{i\omega_nt}\bigr)=a_n\cos\omega_nt+b_n\sin\omega_nt\)。级数在能量空间中收敛。唯一性：两个解之差的能量 \(E(t)=\tfrac12\int_0^L(w_t^{2}+c^{2}w_x^{2})\,\dd x\) 守恒，初值为零，故恒为零。（ii）\(\omega_n\cdot 2L/c=2\pi n\)。（iii）由
+\[
+\sin(kx)\cos(ckt)=\tfrac12[\sin k(x+ct)+\sin k(x-ct)],\quad
+\sin(kx)\sin(ckt)=\tfrac12[\cos k(x-ct)-\cos k(x+ct)]
+\]
+逐项求和，\(\sum a_n\sin(k_nx)=\tilde\varphi\)，\(\sum (b_n\omega_n)\sin(k_nx)\) 是 \(\tilde\psi\)，后一式对 \(\xi\) 积分给出第二项。
+\end{proof}
+
+于是一维波池就是定义~\ref{def:program} 的一份清单，频率是 \(\omega_1\) 的整数倍；反射是奇延拓；时间周期是 \(2L/c\)。
+
+\begin{proposition}[驻波是两只对头钟的干涉]
+\label{v12:standing}
+设 \(k=\omega/c\)，\(\lambda=2\pi/k\)。则
+\[
+A\cos(\omega t-kx)+A\cos(\omega t+kx+\varphi)=2A\cos\!\Bigl(kx+\frac{\varphi}{2}\Bigr)\cos\!\Bigl(\omega t+\frac{\varphi}{2}\Bigr).
+\]
+节点在 \(x_j=(2j+1)\lambda/4-\varphi/(2k)\)。令 \(s=\varphi/\omega\) 为定理~\ref{thm:phase} 的时长，则图样平移 \(cs/2\)；两只钟的相对序数改变 \(\varphi/2\pi\) 时，节点的序数 \(x/\lambda\) 改变它的一半。
+\end{proposition}
+
+\begin{proof}
+和化积：\(\cos a+\cos b=2\cos\frac{a+b}{2}\cos\frac{a-b}{2}\)，取 \(a=\omega t-kx\)，\(b=\omega t+kx+\varphi\)。节点是 \(\cos(kx+\varphi/2)=0\)，即 \(kx+\varphi/2=\pi/2+j\pi\)。\(\varphi/(2k)=\varphi c/(2\omega)=cs/2\)。
+\end{proof}
+
+\begin{proposition}[清单的长度]
+\label{v12:weyl}
+设 \(a\times b\times d\) 的长方体腔，边界取 Dirichlet 条件。本征频率是 \(\omega_{lmn}=c\pi\sqrt{l^{2}/a^{2}+m^{2}/b^{2}+n^{2}/d^{2}}\)，\(l,m,n\ge1\)。频率不超过 \(\Omega\) 的记录个数 \(N(\Omega)\) 满足
+\[
+N(\Omega)=\frac{V\,\Omega^{3}}{6\pi^{2}c^{3}}\bigl(1+o(1)\bigr),\qquad V=abd .
+\]
+\(d\) 维的同类腔给出 \(N(\Omega)\sim\omega_d V\Omega^{d}/(2\pi c)^{d}\)，\(\omega_d\) 是单位球体积。
+\end{proposition}
+
+\begin{proof}
+\(N(\Omega)\) 是椭球 \(\{(l,m,n):\,l^{2}/a^{2}+m^{2}/b^{2}+n^{2}/d^{2}\le(\Omega/c\pi)^{2}\}\) 在第一卦限内的整点数。整点数渐近于体积 \(\frac18\cdot\frac{4\pi}{3}\,abd\,(\Omega/c\pi)^{3}\)。其余维数同样。
+\end{proof}
+
+命题~\ref{prop:fourier} 的精度对应的项数 \(N\)，在 \(d\) 维腔里按 \(\Omega^{d}\) 增长。
+
+\section{清单上的算子演算}
+\label{v12:calculus}
+
+设 \(V\) 是形如 \(\sum_k P_k(t)e^{i\omega_kt}\) 的函数的空间，\(\omega_k\) 为实数，\(P_k\) 为多项式。三个算子：\((T_su)(t)=u(t+s)\)，\(D=\dd/\dd t\)，\((Ju)(t)=\int_{t_0}^{t}u(\tau)\,\dd\tau\)。
+
+\begin{proposition}
+\label{v12:diag}
+在 \(\omega\neq0\) 的记录 \(ze^{i\omega t}\) 上，
+\[
+T_s:\ z\mapsto ze^{i\omega s},\qquad
+D:\ z\mapsto i\omega z,\qquad
+J\bigl[ze^{i\omega t}\bigr]=\frac{z}{i\omega}e^{i\omega t}-\frac{z}{i\omega}e^{i\omega t_0}.
+\]
+在 \(\omega=0\) 的实强度 \(x\) 上，\(J[x]=x\,(t-t_0)\)。
+\end{proposition}
+
+\begin{proof}
+直接积分。
+\end{proof}
+
+\(T_s\) 与 \(D\) 在振荡部分是对角的。\(J\) 在振荡部分也是对角的，乘 \(1/(i\omega)\)，但它另外生成一个频率为零的记录，积分下限给出这个常数。频率为零的记录再积分出一次多项式，这就是定理~\ref{thm:laplace} 里的 \(At+B\)。
+
+\begin{theorem}[积分的推移]
+\label{v12:shiftint}
+设 \(u\) 连续，\(m\ge1\)。则
+\[
+T_sJ^{m}u-J^{m}T_su\in\ker D^{m},
+\]
+即这个差是次数小于 \(m\) 的多项式。\(m=1,2\) 时它分别是
+\begin{align}
+T_sJu-JT_su&=(Ju)(t_0+s),\\
+T_sJ^{2}u-J^{2}T_su&=(J^{2}u)(t_0+s)+(Ju)(t_0+s)\,(t-t_0).
+\end{align}
+\end{theorem}
+
+\begin{proof}
+\(D\) 与 \(T_s\) 可交换，且 \(D^{m}J^{m}u=u\)。故
+\(D^{m}(T_sJ^{m}u-J^{m}T_su)=T_su-T_su=0\)。核是次数小于 \(m\) 的多项式。\(m=1\)：\((JT_su)(t)=\int_{t_0}^{t}u(\tau+s)\,\dd\tau=(Ju)(t+s)-(Ju)(t_0+s)\)。\(m=2\)：对 \(t\) 再积分一次，\(\int_{t_0}^{t}(Ju)(\sigma+s)\,\dd\sigma=(J^{2}u)(t+s)-(J^{2}u)(t_0+s)\)，再减去 \((Ju)(t_0+s)(t-t_0)\)。
+\end{proof}
+
+\begin{corollary}[含积分项的程序怎样推移]
+\label{v12:shiftrec}
+含 \(m\) 重积分的程序可以推移 \(s\)，代价是加上一个次数小于 \(m\) 的多项式，系数是被跨过的那一段 \([t_0,t_0+s]\) 上已经累积的 \(J^{j}u\)。对记录 \(\operatorname{Re}(ze^{i\omega t})\)，\(m=1\) 的修正是
+\[
+\operatorname{Re}\Bigl[\frac{z}{i\omega}\bigl(e^{i\omega(t_0+s)}-e^{i\omega t_0}\bigr)\Bigr].
+\]
+推移整数个周期（\(\omega s\in2\pi\Z\)）时这个修正为零。对频率为零的实强度 \(x\)，修正是 \(xs\)。计数器读数 \(\mu(t)=\mu(t_0)+\omega(t-t_0)/2\pi\) 是 \(x=\omega/2\pi\) 的这种情形，推移 \(s\) 使读数增加 \(\omega s/2\pi\)，也就是被跨过的格数。
+\end{corollary}
+
+这条推论是“含积分项不作时间推移”的精确形式：推移可以做，但要补上被跨过的一段所累积的积分。补多少由推论里的式子给出，进位写入的整格就是其中的整周期部分。
+
+\begin{proposition}[推移的唯一性]
+\label{v12:period}
+设一份清单的非零频率为 \(\omega_1,\ldots,\omega_K\)。令
+\(G=\{s\in\R:\ \omega_ks\in2\pi\Z,\ k=1,\ldots,K\}\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 若所有 \(\omega_k/\omega_1\) 为有理数，则存在 \(\omega_g>0\)，使 \(\omega_k=n_k\omega_g\)，\(n_k\in\Z\)，\(\gcd(n_k)=1\)，并且 \(G=(2\pi/\omega_g)\Z\)。这个周期是各记录周期的最小公倍数。
+\item 若某个比值 \(\omega_j/\omega_k\) 为无理数，则 \(G=\{0\}\)。
+\end{enumerate}
+两份清单若相差一个公共推移，即 \(\varphi_k'\equiv\varphi_k+\omega_ks\pmod{2\pi}\) 对一切 \(k\) 成立，则 \(s\) 在 \(G\) 的一个陪集内确定。
+\end{proposition}
+
+\begin{proof}
+（i）取公分母 \(B\)，\(\omega_k=m_k\omega_*\)，\(\omega_*=\omega_1/B\)，\(m_k\in\Z\setminus\{0\}\)。\(s\in G\) 当且仅当 \(m_k\omega_*s\in2\pi\Z\) 对一切 \(k\) 成立。由 Bézout，\(\gcd(m_k)\) 是 \(m_k\) 的整系数组合，故这等价于 \(\gcd(m_k)\,\omega_*s\in2\pi\Z\)。取 \(\omega_g=\gcd(m_k)\abs{\omega_*}\)。（ii）若 \(s\neq0\in G\)，则 \(\omega_js=2\pi a\)，\(\omega_ks=2\pi b\)，\(a,b\) 是非零整数，比值 \(\omega_j/\omega_k=a/b\) 为有理数，矛盾。最后一句：两个解之差在 \(G\) 内。
+\end{proof}
+
+命题~\ref{prop:mux} 说可区分的联合状态个数等于各周期的最小公倍数。本命题是同一件事在频率一侧的写法。一维弦的频率成整数比，时间信号有周期 \(2L/c\)。正方形腔不然：\(\omega_{12}/\omega_{11}=\sqrt{5/2}\) 为无理数，故 \(G=\{0\}\)，时间信号没有周期，推移量由相位唯一确定。
+
+\section{拉普拉斯在清单上的推广}
+\label{v12:laplace}
+
+\begin{proposition}[拉普拉斯在清单上是对角的]
+\label{v12:diaglap}
+设场的单色分量 \(\psi_k(x)e^{i\omega_kt}\) 满足 \((\nabla^{2}+\kappa_k^{2})\psi_k=0\)，\(\kappa_k=\kappa(\omega_k)\) 由介质的色散关系给出。则在第 \(k\) 条记录上 \(\nabla^{2}\) 乘 \(-\kappa_k^{2}\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 波动方程：\(\kappa=\abs{\omega}/c\)，\(\nabla^{2}=c^{-2}D^{2}=c^{-2}(J^{2}_{\mathrm{osc}})^{-1}\)，这就是定理~\ref{thm:laplace}。
+\item Klein–Gordon 方程 \(\psi_{tt}-c^{2}\nabla^{2}\psi+\mu^{2}\psi=0\)：\(\kappa^{2}=(\omega^{2}-\mu^{2})/c^{2}\)，\(\nabla^{2}=c^{-2}(D^{2}+\mu^{2})\)。\(\abs{\omega}<\mu\) 时 \(\kappa^{2}<0\)，该记录沿空间指数衰减。
+\item 对多项式 \(P\)，\(P(\nabla^{2})\) 在记录上乘 \(P(-\kappa_k^{2})\)。预解式 \((\nabla^{2}+\kappa_0^{2})^{-1}\) 在记录上乘 \(1/(\kappa_0^{2}-\kappa_k^{2})\)，共振是 \(\kappa_k=\kappa_0\)。
+\item 长方体腔里，\(\nabla^{2}\) 的 Dirichlet 本征值是 \(-(\omega_{lmn}/c)^{2}\)。定义~\ref{def:eigen} 的本征表达，就是写在这些 \(\omega_{lmn}\) 上的清单。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+把 \(\psi_k(x)e^{i\omega_kt}\) 代入方程。（ii）由方程，\(\nabla^{2}\psi=c^{-2}(\psi_{tt}+\mu^{2}\psi)\)，记录上 \(\psi_{tt}=-\omega^{2}\psi\)。（iii）线性。（iv）\(\sin(l\pi x/a)\sin(m\pi y/b)\sin(n\pi z/d)\) 是 \(\nabla^{2}\) 的本征函数，本征值为 \(-\pi^{2}(l^{2}/a^{2}+m^{2}/b^{2}+n^{2}/d^{2})\)，乘 \(c^{2}\) 开方是 \(\omega_{lmn}\)。
+\end{proof}
+
+计数器按主时钟的拍工作。下面写出按拍读取时，二阶时间导数的精确本征值。
+
+\begin{proposition}[按拍读取的二阶差分]
+\label{v12:tick}
+设主时钟的一拍为 \(\tau\)，\(p(t)=\operatorname{Re}(ze^{i\omega t})\)。则对一切 \(t\)，
+\[
+p(t+\tau)+p(t-\tau)-2p(t)=-4\sin^{2}(\omega\tau/2)\,p(t).
+\]
+记 \(\omega_\tau^{2}=4\sin^{2}(\omega\tau/2)/\tau^{2}\)，则
+\[
+\omega_\tau^{2}=\omega^{2}\Bigl(1-\frac{(\omega\tau)^{2}}{12}+\frac{(\omega\tau)^{4}}{360}-\cdots\Bigr).
+\]
+\(\omega\tau<\pi\) 时 \(\omega=(2/\tau)\arcsin(\tau\omega_\tau/2)\)。\(p(t)\neq0\) 时，
+\[
+\cos\omega\tau=\frac{p(t+\tau)+p(t-\tau)}{2p(t)}.
+\]
+\end{proposition}
+
+\begin{proof}
+\(e^{i\omega(t\pm\tau)}\) 之和是 \(2\cos(\omega\tau)e^{i\omega t}\)，取实部。\(2\cos(\omega\tau)-2=-4\sin^{2}(\omega\tau/2)\)。展开是 \(4\sin^{2}(x/2)=x^{2}-x^{4}/12+x^{6}/360-\cdots\)。反解在 \(\omega\tau/2\in(0,\pi/2)\) 上单值。
+\end{proof}
+
+\begin{remark}
+测量时钟 \(240\,\mathrm{MHz}\)、被读的钟 \(1\,\mathrm{MHz}\) 时，\(\omega\tau=0.02618\)，按拍读取的相对误差是 \((\omega\tau)^{2}/12=5.7\times10^{-5}\)。这只来自时间采样。定理~\ref{thm:laplace} 在单色、均匀介质的假设下，空间一侧的拉普拉斯由 \(-(\omega/c)^{2}\) 给出，没有空间离散。数值核对：\(\omega=0.7\)，\(\tau=0.3\) 时二阶差分与上式的偏差为 \(3\times10^{-16}\)，反解还原 \(\omega\) 到机器精度。
+\end{remark}
+
+\begin{proposition}[一般相差的双钟]
+\label{v12:delta}
+设 \(p=\cos\psi\)，\(q=\cos(\psi+\delta)\)，\(\sin\delta\neq0\)。则
+\[
+\sin\psi=\frac{p\cos\delta-q}{\sin\delta}.
+\]
+\(p,q\) 各带独立、方差为 \(\sigma^{2}\) 的噪声时，\(\sin\psi\) 的读数方差是
+\[
+\sigma^{2}\Bigl(\frac{2}{\sin^{2}\delta}-1\Bigr).
+\]
+它在 \(\delta=\pi/2\) 取最小值 \(\sigma^{2}\)，在 \(\delta=\pi/4\) 是 \(3\sigma^{2}\)。
+\end{proposition}
+
+\begin{proof}
+\(q=p\cos\delta-\sin\psi\sin\delta\)，解出 \(\sin\psi\)。系数平方和是 \((\cos^{2}\delta+1)/\sin^{2}\delta=2/\sin^{2}\delta-1\)，在 \(\sin^{2}\delta=1\) 最小。
+\end{proof}
+
+\(\delta=\pi/4\) 时 \(\sin\psi=p-\sqrt2\,q\)，即命题~\ref{prop:pi4}。已知 \(\omega\) 时，\(\nabla^{2}p=-(\omega/c)^{2}p\) 只需要 \(p\) 一路。双钟给出的是相位 \(\psi=\operatorname{atan2}(\sin\psi,\cos\psi)\)，由 \(\omega=\dd\psi/\dd t\) 可以在 \(\omega\) 未知时读出 \(\nabla^{2}p\)。就读 \(\sin\psi\) 的噪声而言，\(\pi/2\) 的一对（定理~\ref{thm:quad}）比 \(\pi/4\) 小三倍。
+
+\section{程函公理的适用范围与序数的拉普拉斯}
+\label{v12:eik}
+
+公理~\ref{ax:eik} 要求每只钟的相位梯度的模是常数 \(2\pi/\lambda\)。对满足亥姆霍兹方程的波，这一条何时严格成立，可以精确回答。
+
+\begin{theorem}[程函条件的精确形式]
+\label{v12:eikonal}
+设 \(\psi=Ae^{i\theta}\)，\(A>0\)，\(A,\theta\) 为 \(\R^{n}\) 的开集上的实光滑函数，并且 \((\nabla^{2}+k^{2})\psi=0\)。则
+\[
+\abs{\nabla\theta}^{2}=k^{2}+\frac{\nabla^{2}A}{A},\qquad
+\nabla\!\cdot(A^{2}\nabla\theta)=0 .
+\]
+\end{theorem}
+
+\begin{proof}
+\(\nabla\psi=(\nabla A+iA\nabla\theta)e^{i\theta}\)，
+\(\nabla^{2}\psi=\bigl[\nabla^{2}A-A\abs{\nabla\theta}^{2}+i(2\nabla A\cdot\nabla\theta+A\nabla^{2}\theta)\bigr]e^{i\theta}\)。令 \(\nabla^{2}\psi+k^{2}\psi=0\)，实部给出第一式，虚部给出 \(2\nabla A\cdot\nabla\theta+A\nabla^{2}\theta=0\)，乘 \(A\) 即第二式。
+\end{proof}
+
+\begin{corollary}
+\label{v12:eikcases}
+\(\abs{\nabla\theta}=k\) 严格成立当且仅当 \(\nabla^{2}A=0\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 平面波：\(A\) 为常数，严格成立。
+\item 三维球面波 \(e^{ikr}/r\)：\(\nabla^{2}(1/r)=0\)（\(r>0\)），严格成立。观测平面过波源时，相位 \(kr\) 在平面内的梯度仍是 \(k\) 乘平面内的单位向量，故第~\ref{sec:models} 节的球面波模型满足公理~\ref{ax:eik}，没有近似。
+\item 二维柱面波 \(H_0^{(1)}(kr)\)：\(A\sim r^{-1/2}\)，\(\nabla^{2}A/A=1/(4r^{2})+O(r^{-4})\)，故
+\[
+\frac{\abs{\nabla\theta}}{k}=1+\frac{1}{8(kr)^{2}}+O\bigl((kr)^{-4}\bigr).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+由定理~\ref{v12:eikonal}。（ii）\(1/r\) 是 \(\R^{3}\setminus\{0\}\) 上的调和函数。（iii）\((r^{-1/2})''+(r^{-1/2})'/r=\tfrac14r^{-5/2}\)。
+\end{proof}
+
+\begin{remark}
+数值核对（\(k=1\)，\(\theta\) 取 \(H_0^{(1)}\) 的辐角，\(\abs{\nabla\theta}/k\) 的精确值与渐近式）：\(kr=5\) 时 \(1.00474\) 与 \(1.00500\)；\(kr=10\) 时 \(1.00123\) 与 \(1.00125\)；\(kr=20\) 时 \(1.00031\) 与 \(1.00031\)。
+\end{remark}
+
+序数本身也有拉普拉斯。它读出的是波前的曲率。
+
+\begin{theorem}[序数的拉普拉斯]
+\label{v12:lapm}
+设 \(S_0,S_i\in\R^{n}\)，\(r_j=\abs{p-S_j}\)，\(m_i=(r_i-r_0)/\lambda\)。则在 \(p\neq S_0,S_i\) 处
+\[
+\nabla^{2}m_i=\frac{n-1}{\lambda}\Bigl(\frac1{r_i}-\frac1{r_0}\Bigr)=-\frac{(n-1)\,m_i}{r_0r_i}.
+\]
+\end{theorem}
+
+\begin{proof}
+\(\nabla^{2}\abs{p-S}=(n-1)/\abs{p-S}\)。又 \(1/r_i-1/r_0=(r_0-r_i)/(r_0r_i)=-\lambda m_i/(r_0r_i)\)。
+\end{proof}
+
+\begin{corollary}
+\label{v12:lapcases}
+\(n\ge2\) 时，\(\nabla^{2}m_i=0\) 恰在 \(m_i=0\) 上，即两源的中垂线，也就是退化的双曲线。波源趋于无穷远的平面波极限里 \(\nabla^{2}m_i\to0\)，时间图是仿射的。单只钟的序数 \(m=r/\lambda\) 满足 \(\nabla^{2}m=(n-1)/(\lambda r)\)，故距离是 \(r=(n-1)/(\lambda\nabla^{2}m)\)。
+\end{corollary}
+
+于是拉普拉斯有两种读法。作用在场上，读本征值：\(\nabla^{2}p=-(\omega/c)^{2}p\)（定理~\ref{thm:laplace}）。作用在序数上，读曲率：\(\nabla^{2}m_i=-(n-1)m_i/(r_0r_i)\)。前者来自时间一侧的二阶导数，后者来自空间一侧波前的弯曲。数值核对：二维、三维各取一组波源与观测点，二阶中心差分与上式的相对差小于 \(10^{-7}\)。
+
+\section{时间几何的信息界}
+\label{v12:crb}
+
+序数的读数带相位噪声。参考钟的噪声同时进入每一个序数，因此各序数的噪声是相关的。
+
+\begin{theorem}[费舍尔信息]
+\label{v12:fisher}
+设波源 \(S_0,\ldots,S_n\in\R^{d}\) 互异，\(n\ge d\)，\(p\) 不是波源，\(u_i=(p-S_i)/\abs{p-S_i}\)，\(k=2\pi/\lambda\)。读数是 \(\hat m_i=(\theta_i-\theta_0+\epsilon_i-\epsilon_0)/2\pi\)，\(\epsilon_i\) 独立、同为 \(N(0,\sigma^{2})\)。则序数噪声的协方差是
+\(\Sigma_m=\frac{\sigma^{2}}{4\pi^{2}}(I_n+\mathbf 1\mathbf 1^{\mathsf T})\)，对 \(p\) 的费舍尔信息是
+\begin{equation}
+\label{v12:Fformula}
+F(p)=\frac{k^{2}}{\sigma^{2}}\,\mathcal S,\qquad
+\mathcal S=\sum_{i=0}^{n}(u_i-\bar u)(u_i-\bar u)^{\mathsf T},\quad
+\bar u=\frac1{n+1}\sum_{i=0}^{n}u_i .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+由 \eqref{eq:grad-m}，\(\partial m/\partial p=D/\lambda\)，\(D\) 以 \((u_i-u_0)^{\mathsf T}\) 为行。\(\epsilon_i-\epsilon_0\) 的协方差是 \(\sigma^{2}(I+\mathbf 1\mathbf 1^{\mathsf T})\)。Sherman–Morrison 给出 \((I_n+\mathbf 1\mathbf 1^{\mathsf T})^{-1}=I_n-\mathbf 1\mathbf 1^{\mathsf T}/(n+1)\)。故 \(F=(k^{2}/\sigma^{2})D^{\mathsf T}Q D\)，\(Q=I_n-\mathbf 1\mathbf 1^{\mathsf T}/(n+1)\)。令 \(U\) 是以 \(u_i^{\mathsf T}\) 为行的 \((n+1)\times d\) 矩阵，\(E=[-\mathbf 1_n\,|\,I_n]\)，则 \(D=EU\)。直接计算得 \(E^{\mathsf T}QE=I_{n+1}-\mathbf 1\mathbf 1^{\mathsf T}/(n+1)\)，这是去中心的投影。于是 \(D^{\mathsf T}QD=U^{\mathsf T}(I-\mathbf 1\mathbf 1^{\mathsf T}/(n+1))U=\mathcal S\)。
+\end{proof}
+
+\begin{corollary}[局部可辨与冗余源]
+\label{v12:dop}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(\operatorname{rank}\mathcal S\) 等于集合 \(\{u_i\}\) 的仿射包的维数。\(F\) 可逆当且仅当方向 \(u_i\) 不落在 \(\R^{d}\) 的任一真仿射子空间内。平面上，这等价于 \(u_i\) 至少取三个互异的值。
+\item \(p\) 在共线波源所在的直线上时，所有 \(u_i\in\{e,-e\}\)，\(\mathcal S\) 的秩不超过 \(1\)，横向方向上没有信息：这是共线三源镜像在局部的表现。若所有 \(u_i\) 相同（命题~\ref{prop:triangle} 的等号射线），\(\mathcal S=0\)，与 \(\nabla m_i=0\) 一致。
+\item \(\operatorname{tr}\mathcal S=(n+1)(1-\abs{\bar u}^{2})\le n+1\)，因而对任何无偏估计，
+\[
+\operatorname{tr}\operatorname{Cov}(\hat p)\ \ge\ \operatorname{tr}F^{-1}\ \ge\ \Bigl(\frac{\lambda\sigma}{2\pi}\Bigr)^{2}\frac{d^{2}}{n+1}.
+\]
+等号当且仅当 \(\mathcal S=\frac{n+1}{d}I\) 且 \(\bar u=0\)。
+\item 增加一个冗余源，方向为 \(u'\)，则
+\[
+\mathcal S'=\mathcal S+\frac{n+1}{n+2}\,(u'-\bar u)(u'-\bar u)^{\mathsf T}.
+\]
+新增的信息只在 \(u'-\bar u\) 方向，\(\mathcal S\) 的秩亏被补上，当且仅当 \(u'-\bar u\notin\operatorname{range}\mathcal S\)。
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+（i）\(\mathcal S=\sum(u_i-\bar u)(u_i-\bar u)^{\mathsf T}\) 的值域是 \(\{u_i-\bar u\}\) 张成的空间，即仿射包的方向空间。平面上单位圆上任意三个互异点不共线。（ii）共线时每个 \(u_i\) 只能是 \(\pm e\)。（iii）\(\sum\abs{u_i-\bar u}^{2}=\sum\abs{u_i}^{2}-(n+1)\abs{\bar u}^{2}\)。Cramér–Rao 界 \(\operatorname{Cov}\ge F^{-1}\)；由 \(\operatorname{tr}(\mathcal S^{-1})\ge d^{2}/\operatorname{tr}\mathcal S\)（算术—调和平均不等式）得第二个不等号，等号当且仅当 \(\mathcal S\) 是单位阵的倍数。（iv）散布矩阵的单点更新（Welford 公式）。
+\end{proof}
+
+\begin{remark}
+平面 \(d=2\)，五个方向等角分布时 \(\mathcal S=\frac52I\)，\(\operatorname{tr}\mathcal S^{-1}=0.8=d^{2}/(n+1)\)，界取等号。任取五个随机波源时 \(\operatorname{tr}\mathcal S^{-1}=0.876\)。相位分辨为 \(1/100\) 周期（\(\sigma/2\pi=0.01\)）、三个波源（\(n=2\)）时，平面位置的总均方根误差不小于 \(2\lambda\times0.01/\sqrt3\approx0.0115\,\lambda\)。\eqref{v12:Fformula} 与参考差分形式的数值差是 \(10^{-11}\)（相对 \(6\times10^{4}\)）；单点更新式的误差为 \(4\times10^{-16}\)。这只是局部信息。镜像是整体的歧义，由定理~\ref{thm:redundant} 的冗余源在几何上分开。
+\end{remark}
+
+\section{素数钟的正交与近周期}
+\label{v12:primes}
+
+时间代数里频率 \(\log p\) 的钟，在时间 \(t\) 上也可以取平均。这一节给出它们在 \(t\) 方向上的两条性质。
+
+\begin{theorem}[正交与帕塞瓦尔]
+\label{v12:parseval}
+对正整数 \(n\neq m\)，
+\[
+\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}\Bigl(\frac nm\Bigr)^{it}\,\dd t=0,
+\]
+\(n=m\) 时为 \(1\)。若 \(\sum_n\abs{a_n}<\infty\)，则
+\[
+\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}\Bigl|\sum_na_nn^{-it}\Bigr|^{2}\dd t=\sum_n\abs{a_n}^{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+\(a=\log(n/m)\neq0\) 时，\(\frac1{2T}\int_{-T}^{T}e^{iat}\,\dd t=\sin(aT)/(aT)\to0\)。展开模方：\(\sum_{n,m}a_n\bar a_m(m/n)^{it}\)。每项的平均趋于 \(\delta_{nm}\abs{a_n}^{2}\)，并且被 \(\abs{a_na_m}\) 控制，\(\sum_{n,m}\abs{a_na_m}<\infty\)，由控制收敛可以逐项取极限。
+\end{proof}
+
+\begin{corollary}
+\label{v12:meansq}
+\(\sigma>1\) 时，\(\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}\abs{\zeta(\sigma+it)}^{2}\dd t=\zeta(2\sigma)\)。
+\end{corollary}
+
+\begin{proof}
+取 \(a_n=n^{-\sigma}\)。
+\end{proof}
+
+数值核对：\(\sigma=2\)，在 \([0,2000]\) 上取 \(2\times10^{4}\) 个点，平均是 \(1.08205\)，\(\zeta(4)=1.08232\)。
+
+\begin{theorem}[素数钟互相独立]
+\label{v12:kronecker}
+数 \(\log p\)（\(p\) 取全体质数）在 \(\Q\) 上线性无关。因而对任意有限个质数 \(p_1,\ldots,p_r\)、任意相位 \(\phi_1,\ldots,\phi_r\) 与 \(\varepsilon>0\)，存在 \(t\in\R\)，使对每个 \(j\)，\(t\log p_j\) 与 \(\phi_j\) 模 \(2\pi\) 相差小于 \(\varepsilon\)。
+\end{theorem}
+
+\begin{proof}
+若 \(\sum a_p\log p=0\)，\(a_p\in\Z\)，则 \(\prod p^{a_p}=1\)，由定理~\ref{thm:fta}（负指数移到另一侧）各 \(a_p=0\)。有理系数同理。Kronecker 定理（连续形式）说：\(\omega_1,\ldots,\omega_r\) 在 \(\Q\) 上线性无关时，\(t\mapsto(\omega_1t,\ldots,\omega_rt)\bmod2\pi\) 在环面 \(\mathbb T^{r}\) 中稠密。
+\end{proof}
+
+\begin{theorem}[\(\abs{\zeta}\) 的精确值域]
+\label{v12:zetarange}
+设 \(\sigma>1\)。则对一切 \(t\)，
+\[
+\frac{\zeta(2\sigma)}{\zeta(\sigma)}<\abs{\zeta(\sigma+it)}\le\zeta(\sigma).
+\]
+上界在且仅在 \(t=0\) 取到。下界取不到，但可以任意接近。\(t\mapsto\abs{\zeta(\sigma+it)}\) 的值域是 \(\bigl(\zeta(2\sigma)/\zeta(\sigma),\ \zeta(\sigma)\bigr]\)。
+\end{theorem}
+
+\begin{proof}
+由定理~\ref{thm:euler}，\(\abs{\zeta(\sigma+it)}=\prod_p\abs{1-p^{-\sigma-it}}^{-1}\)。每个因子满足 \((1+p^{-\sigma})^{-1}\le\abs{1-p^{-\sigma-it}}^{-1}\le(1-p^{-\sigma})^{-1}\)。右端之积是 \(\zeta(\sigma)\)。左端之积是 \(\prod(1-p^{-\sigma})/(1-p^{-2\sigma})=\zeta(2\sigma)/\zeta(\sigma)\)。上界取等需要对一切 \(p\) 有 \(p^{-it}=1\)，对 \(p=2,3\) 即 \(t\log2,\,t\log3\in2\pi\Z\)，比值 \(\log2/\log3\) 为无理数，故 \(t=0\)。下界取等需要 \(p^{-it}=-1\) 对一切 \(p\)，则 \(t\log2,\,t\log3\in\pi+2\pi\Z\)，比值是奇数比奇数，矛盾。
+接近：\(\abs{z}\le\frac12\) 时 \(\abs{\log\abs{1-z}^{-1}}\le2\abs{z}\)。给定 \(\eta>0\)，取 \(y\) 使 \(2\sum_{p>y}p^{-\sigma}<\eta\)，则 \(\prod_{p>y}\abs{1-p^{-\sigma-it}}^{-1}\in[e^{-\eta},e^{\eta}]\)。由定理~\ref{v12:kronecker} 选 \(t\) 使 \(p\le y\) 的 \(p^{-it}\) 都任意接近 \(-1\)，则 \(\abs{\zeta(\sigma+it)}\) 任意接近 \(\prod_{p\le y}(1+p^{-\sigma})^{-1}\)，它随 \(y\to\infty\) 趋于下界。值域是区间，因为 \(t\mapsto\abs{\zeta(\sigma+it)}\) 连续。
+\end{proof}
+
+\begin{remark}
+\(\sigma=2\)：区间是 \((0.65797,\ 1.64493]\)。在 \(t\in[0,400]\) 的 4001 个点上取到的最小值是 \(0.68495\)，最大值是 \(1.64493\)。
+\end{remark}
+
+按定理~\ref{v12:kronecker} 与命题~\ref{v12:period}：有两只以上质数钟的清单，推移量唯一，没有周期。质数钟的联合周期是 \(\infty\)，可区分的联合状态个数不受周期限制，只受相位精度限制。
+
+\section{哥德巴赫积分的主弧}
+\label{v12:arcs}
+
+定理~\ref{thm:goldbach} 的积分 \(\int_0^{1}S^{2}e^{-2\pi iN\alpha}\,\dd\alpha\) 里，\(S\) 是质数钟的叠加。这一节写出 \(S\) 的谱线，并把加法钟与乘法钟接起来。记 \(S_X(\alpha)=\sum_{p\le X}e^{2\pi ip\alpha}\)，\(\pi(X;q,r)\) 是 \(\le X\) 且 \(\equiv r\pmod q\) 的质数个数，\(c_q(N)=\sum_{(r,q)=1}e^{2\pi irN/q}\) 是 Ramanujan 和。
+
+\begin{proposition}[有理频率上的谱线]
+\label{v12:lines}
+设 \((a,q)=1\)。则
+\[
+S_X(a/q)=\sum_{(r,q)=1}e^{2\pi iar/q}\,\pi(X;q,r)+\sum_{p\mid q,\,p\le X}e^{2\pi iap/q},
+\qquad
+\sum_{(r,q)=1}e^{2\pi iar/q}=\mu(q).
+\]
+若各剩余类中的质数一样多，\(\pi(X;q,r)=\pi(X)/\varphi(q)\)，则
+\[
+S_X(a/q)=\frac{\mu(q)}{\varphi(q)}\,\pi(X)+O\bigl(\omega(q)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+按 \(p\bmod q\) 分类。\((a,q)=1\) 时 \(r\mapsto ar\) 置换 \((\Z/q)^{*}\)，故和等于 \(c_q(1)\)。又
+\(c_q(1)=\sum_{r\bmod q}e^{2\pi ir/q}\sum_{d\mid(r,q)}\mu(d)=\sum_{d\mid q}\mu(d)\sum_{j\bmod q/d}e^{2\pi ij/(q/d)}\)。内和在 \(q/d=1\) 时为 \(1\)，否则为 \(0\)，故 \(c_q(1)=\mu(q)\)。
+\end{proof}
+
+\begin{remark}
+\(X=10^{6}\)，\(\pi(X)=78498\)。\(a/q\) 取下列值时 \(\operatorname{Re}S_X\) 与 \(\mu(q)\pi(X)/\varphi(q)\)：\(1/2\)：\(-78496\) 与 \(-78498\)；\(1/3\)：\(-39247.5\) 与 \(-39249\)；\(1/6\)：\(39246.5\) 与 \(39249\)；\(2/7\)：\(-13077.7\) 与 \(-13083\)；\(1/4\)：\(\abs{S_X}=147\) 与 \(0\)（\(\mu(4)=0\)）。任取一个非有理的 \(\alpha=0.123456789\)，\(\abs{S_X}=74\)。
+\end{remark}
+
+质数钟的叠加在 \(\mathbb R/\mathbb Z\) 上是一排谱线，线在有理数 \(a/q\) 上，高度是乘法函数 \(\mu(q)/\varphi(q)\) 乘 \(\pi(X)\)。\(q\) 有平方因子时线消失。
+
+\begin{theorem}[局部因子与奇异级数]
+\label{v12:singular}
+设 \(N\) 是整数。令
+\[
+\mathfrak S(N)=\sum_{q\ge1}\frac{\mu^{2}(q)\,c_q(N)}{\varphi(q)^{2}} .
+\]
+级数绝对收敛，并且
+\[
+\mathfrak S(N)=\prod_p\Bigl(1+\frac{c_p(N)}{(p-1)^{2}}\Bigr)=\prod_p\frac{\rho_p(N)}{(1-1/p)^{2}},
+\]
+其中 \(\rho_p(N)=\#\{x\bmod p:\ x\not\equiv0,\ x\not\equiv N\}/p\)。具体地，\(p\nmid N\) 的因子是 \(1-(p-1)^{-2}\)，\(p\mid N\) 的因子是 \(p/(p-1)\)。\(N\) 为偶数时
+\[
+\mathfrak S(N)=2C_2\prod_{p\mid N,\ p>2}\frac{p-1}{p-2},\qquad C_2=\prod_{p>2}\Bigl(1-\frac1{(p-1)^{2}}\Bigr)=0.66016\ldots,
+\]
+\(N\) 为奇数时 \(\mathfrak S(N)=0\)。
+\end{theorem}
+
+\begin{proof}
+\(c_q(N)\) 与 \(\varphi(q)\) 关于 \(q\) 都是积性的（\(c_q\) 的积性由定理~\ref{thm:crt}）。\(\mu^{2}(q)c_q(N)/\varphi(q)^{2}\) 因而积性，绝对收敛因为 \(\abs{c_q(N)}\le(q,N)\)，\(\varphi(q)\ge q^{1-\varepsilon}\)。积性且绝对收敛的级数等于欧拉积 \(\prod_p(1+c_p(N)/(p-1)^{2})\)。\(c_p(N)=-1\)（\(p\nmid N\)）或 \(p-1\)（\(p\mid N\)），得两种因子。另一写法：由定理~\ref{thm:crt}，模 \(M\)（无平方因子）的联合条件的密度是各 \(\rho_p(N)\) 之积。\(p\nmid N\)：\(\rho_p=(p-2)/p\)，\(\rho_p/(1-1/p)^{2}=p(p-2)/(p-1)^{2}=1-(p-1)^{-2}\)。\(p\mid N\)：\(\rho_p=(p-1)/p\)，比值是 \(p/(p-1)\)。两种写法一致。\(p=2\) 时：\(N\) 偶，因子 \(1+1=2\)；\(N\) 奇，因子 \(1-1=0\)。
+\end{proof}
+
+\begin{conjecture}[Hardy–Littlewood]
+\label{v12:hl}
+对偶数 \(N\to\infty\)，\(r(N)=\#\{(p,q):p+q=N\}\) 满足
+\[
+r(N)\sim\mathfrak S(N)\,\frac{N}{\log^{2}N},\qquad
+\text{更精确地}\quad r(N)\sim\mathfrak S(N)\int_2^{N-2}\frac{\dd x}{\log x\,\log(N-x)} .
+\]
+\end{conjecture}
+
+这是圆法的主弧预言\cite{hardy1923}。有理点 \(a/q\) 上的谱线按平方（\(S^{2}\)）相干叠加，相位 \(e^{-2\pi iaN/q}\) 对 \((a,q)=1\) 求和得 \(c_q(N)\)，线高平方是 \((\mu(q)/\varphi(q))^{2}\)，加起来就是 \(\mathfrak S(N)\)。余弧（非有理点附近）的估计是哥德巴赫猜想没有证完的部分，与代数部分的边界一节所述一致。奇数 \(N\) 时 \(r(N)\le2\)，与 \(\mathfrak S(N)=0\) 一致。
+
+\begin{remark}
+对偶数 \(N\) 直接数有序对，与两个预言值相比：
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+\(N\) & \(r(N)\) & \(\mathfrak S\,N/\ln^{2}N\) & \(\mathfrak S\int\) \\
+\hline
+\(10^{4}\) & 254 & 207.5 & 269.5\\
+\(10^{5}\) & 1620 & 1328.2 & 1620.7\\
+\(10^{6}\) & 10804 & 9223.3 & 10834.2\\
+\(1999998\) & 43700 & 37535.9 & 43710.0\\
+\hline
+\end{tabular}
+\end{center}
+积分形式在 \(10^{5}\) 以上的偏差不超过 \(0.3\%\)。\(N=10^{6}\) 时 \(\mathfrak S(N)=1.7604\)，用欧拉积（\(p<10^{5}\)）与闭式算得的值一致。
+\end{remark}
+
+孪生质数同理：推论~\ref{cor:twin} 里 \(p-q=h\) 的相位是 \(e^{+2\pi iah/q}\)，\(c_q(h)\) 相同，故奇异级数是同一个 \(\mathfrak S(h)\)，\(h=2\) 时是 \(2C_2\)。
+
+这一节说明加法钟与乘法钟在哪里相遇：加法钟在有理频率上的谱线高度是 \(\mu(q)/\varphi(q)\)，乘法钟的信息（莫比乌斯函数、欧拉函数、质因子）就在这里进入。
+
+\section{周期记录的最优截断}
+\label{v12:truncsec}
+
+设 \(f\) 是 \(2\pi\) 周期的 \(L^{2}\) 函数，傅里叶系数为 \(c_n\)。取 \(C>0\)、\(s>\tfrac12\)，
+\[
+\mathcal K_{C,s}=\bigl\{f:\ \abs{c_n}\le w_n\ \text{对一切}\ n\bigr\},
+\qquad w_n=C\max(\abs{n},1)^{-s}.
+\]
+用频率集合 \(S\subset\Z\) 保留的钟，归一化均方误差是
+\[
+E_S(f)=\frac1{2\pi}\int_0^{2\pi}\Bigl|f-\sum_{n\in S}c_ne^{int}\Bigr|^{2}\dd t=\sum_{n\notin S}\abs{c_n}^{2}.
+\]
+后一等号是圆周上的帕塞瓦尔恒等式。记
+\[
+T(N)=2C^{2}\sum_{n>N}n^{-2s}\qquad(N\ge 1),
+\]
+并记 \(N_{\min}(\varepsilon)=\min\{N\ge 1:\ T(N)\le\varepsilon^{2}\}\)。
+
+\begin{proposition}[最优截断]
+\label{v12:trunc}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对 \(K=2N+1\)，
+\[
+\sup_{f\in\mathcal K_{C,s}}\ \inf_{\abs{S}=K}E_S(f)=T(N),
+\]
+上确界在 \(c_n=w_n\) 的 \(f^{*}\) 处取到。
+\item 对 \(N\ge 1\)，
+\[
+\frac{2C^{2}(N+1)^{1-2s}}{2s-1}\ \le\ T(N)\ \le\ \frac{2C^{2}N^{1-2s}}{2s-1}.
+\]
+\item 令 \(X_{\varepsilon}=\bigl(2C^{2}/((2s-1)\varepsilon^{2})\bigr)^{1/(2s-1)}\)。则
+\[
+X_{\varepsilon}-1\ \le\ N_{\min}(\varepsilon)\ \le\ \lceil X_{\varepsilon}\rceil.
+\]
+因此所需钟数是 \(\Theta\bigl(\varepsilon^{-2/(2s-1)}\bigr)\)。实信号里这是 \(1\) 个直流与 \(N\) 对余弦、正弦，共 \(2N+1\) 个实自由度。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（i）对任意 \(f\in\mathcal K_{C,s}\) 与任意 \(\abs{S}=K\)，\(E_S(f)\le\sum_{n\notin S}w_n^{2}\)。取 \(S^{*}=\{|n|\le N\}\)。当 \(|n|\le N<|m|\) 时，\(w_n\ge CN^{-s}>C(N+1)^{-s}\ge w_m\)，所以 \(S^{*}\) 恰是使 \(w_n\) 最大的 \(K\) 个指标。去掉 \(K\) 个最大值后，剩余和最小，故
+\[
+\inf_S E_S(f)\le E_{S^{*}}(f)\le\sum_{n\notin S^{*}}w_n^{2}=T(N).
+\]
+另一方面，\(s>\tfrac12\) 时 \(\sum w_n^{2}<\infty\)，取 \(c_n=w_n\) 且 \(c_{-n}=c_n\)，则 \(f^{*}\) 是实偶的 \(L^{2}\) 函数，并且属于 \(\mathcal K_{C,s}\)。对它，\(\inf_S E_S(f^{*})=T(N)\)。两边合起来即得（i）。
+
+（ii）\(x\mapsto x^{-2s}\) 单调递减，故 \(\int_n^{n+1}x^{-2s}\,\dd x\le n^{-2s}\le\int_{n-1}^{n}x^{-2s}\,\dd x\)。对 \(n\ge N+1\) 求和，
+\[
+\frac{(N+1)^{1-2s}}{2s-1}\le\sum_{n>N}n^{-2s}\le\frac{N^{1-2s}}{2s-1}.
+\]
+乘以 \(2C^{2}\) 即得（ii）。
+
+（iii）\(T\) 关于 \(N\) 严格递减，\(N_{\min}\) 良定义。若 \(N\ge X_{\varepsilon}\)，则 \(N^{2s-1}\ge 2C^{2}/((2s-1)\varepsilon^{2})\)，由（ii）的上界得 \(T(N)\le\varepsilon^{2}\)，故 \(N_{\min}\le\lceil X_{\varepsilon}\rceil\)。若 \(T(N)\le\varepsilon^{2}\)，由（ii）的下界得 \((N+1)^{2s-1}\ge X_{\varepsilon}^{2s-1}\)，即 \(N+1\ge X_{\varepsilon}\)。
+\end{proof}
+
+\begin{remark}
+\label{v12:trunceg}
+锯齿波 \(f(t)=t-\pi\)（\(t\in[0,2\pi)\)）满足 \(c_0=0\)，且 \(n\neq 0\) 时 \(c_n=i/n\)，故 \(|c_n|=1/|n|\)，即 \(s=1\)、\(C=1\)。\(f(t)=t\) 的常数项是 \(c_0=\pi>1=w_0\)，不属于 \(\mathcal K_{1,1}\)。此时 \(T(N)=2\sum_{n>N}n^{-2}\)，由（ii）有 \(2/(N+1)\le T(N)\le 2/N\)，而 \(X_{\varepsilon}=2/\varepsilon^{2}\)。
+
+数值核对用 Hurwitz 尾和与整数二分。\(s=1\)、\(C=1\) 时：\(\varepsilon=0.1\) 给出 \(N_{\min}=200\)，落在 \([199,200]\)；\(\varepsilon=0.03\) 给出 \(N_{\min}=2222\)，落在 \([2221.22,2223]\)；\(\varepsilon=0.01\) 给出 \(N_{\min}=20000\)，落在 \([19999,20000]\)。\(N=50\) 时，\(s=1,1.5,2\) 的 \(T(50)\) 分别是 \(0.0396027\)、\(0.000392080\)、\(5.17547\times 10^{-6}\)，都落在（ii）的上下界之间。\(N=10\)、\(s=1\)、频率截到 \(\pm 20000\)：极值成员的最佳 \(K\) 项误差是 \(0.190233\)，\(T(10)=0.190333\)，差为 \(1.000\times 10^{-4}\)，与尾项 \(2/M\) 同阶；\(300\) 次随机成员的最大误差是 \(0.064568\)，不超过极值。锯齿波在 \(2^{16}\) 个等距点上、保留 \(|n|\le 20\)：离散均方误差是 \(0.09754161\)，\(T(20)=0.09754165\)。这次核对用的是 \(f(t)=t\)，并且保留了 \(k=0\) 项。直流分量被精确保留，尾部误差与 \(f(t)=t-\pi\) 相同，这两个数不改。
+\end{remark}
+
+\begin{remark}
+\label{v12:truncnote}
+命题~\ref{v12:trunc} 只保证 \(L^{2}\) 误差。跳跃处的吉布斯现象仍然存在。命题（i）是类上的最坏情形。对具体的 \(f\)，按 \(|c_n|\) 从大到小保留，总不差于按频率截断。一致范数的投影型逼近写在命题~\ref{v12:truninf}。自由系数的下界写在命题~\ref{v12:freelinf}。
+\end{remark}
+
+\begin{proposition}[一致范数的截断]
+\label{v12:truninf}
+设 \(s>1\)，\(w_n=C\max(\abs{n},1)^{-s}\)，类 \(\mathcal K_{C,s}\) 如前。记
+\[
+T_{\infty}(N)=\sum_{\abs{n}>N}w_n=2C\sum_{n>N}n^{-s}.
+\]
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对投影型逼近，系数 \(c_n\) 固定，只保留 \(n\in S\)，\(\abs{S}=2N+1\)，
+\[
+\sup_{f\in\mathcal K_{C,s}}\ \inf_{\abs{S}=2N+1}\ \lVert f-P_Sf\rVert_{\infty}=T_{\infty}(N).
+\]
+\item 对任意类成员，自由系数的逼近误差满足
+\[
+\inf\lVert f-P\rVert_{\infty}\le\lVert f-S_Nf\rVert_{\infty}\le T_{\infty}(N).
+\]
+因此自由系数的上确界不超过 \(T_{\infty}(N)\)。下界是命题~\ref{v12:freelinf}。
+\item 
+\[
+\frac{2C(N+1)^{1-s}}{s-1}\le T_{\infty}(N)\le\frac{2CN^{1-s}}{s-1}.
+\]
+所需钟数满足 \(N_{\infty}(\varepsilon)=\Theta\bigl(\varepsilon^{-1/(s-1)}\bigr)\)。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（i）上界：\(\lVert f-S_Nf\rVert_{\infty}\le\sum_{\abs{n}>N}\abs{c_n}\le T_{\infty}(N)\)。下界：取 \(f^{*}(t)=\sum_n w_n e^{int}\)。\(s>1\) 时它连续。对任意 \(\abs{S}=2N+1\)，在 \(t=0\) 处，\(f^{*}(0)-P_Sf^{*}(0)=\sum_{n\notin S}w_n\)，各项为正。这个和在 \(S=\{|n|\le N\}\) 取最小，等于 \(T_{\infty}(N)\)。故 \(\inf_S\lVert f^{*}-P_Sf^{*}\rVert_{\infty}\ge T_{\infty}(N)\)。
+
+（ii）上界是 \(\lVert f-S_Nf\rVert_{\infty}\le\sum_{\abs{n}>N}\abs{c_n}\)。自由系数时，\(t=0\) 的点值不足以给出最优逼近的下界。
+
+（iii）与命题~\ref{v12:trunc}（ii）相同，只把 \(2s-1\) 换成 \(s-1\)。\(L^{2}\) 的指数是 \(2/(2s-1)\)，一致范数的指数是 \(1/(s-1)\)。\(L^{2}\) 的最佳逼近就是投影，所以命题~\ref{v12:trunc} 对自由系数也成立。
+\end{proof}
+
+\begin{remark}
+\label{v12:truninfeg}
+\(s=2\)、\(C=1\)。\(N=5,20,80\) 时 \(T_{\infty}\) 是 \(0.362646\)、\(0.0975416\)、\(0.0248444\)，都落在积分上下界之间，并与截到 \(10^{6}\) 的直接求和相差约 \(2\times 10^{-6}\)。\(\varepsilon=10^{-2}\) 时 \(N_{\infty}=200\)，落在 \([199,200]\)；\(\varepsilon=10^{-3}\) 时 \(N_{\infty}=2000\)，落在 \([1999,2000]\)。锯齿波的 \(s=1\) 不在这个类里。
+\end{remark}
+
+归一化内积是 \(\langle f,g\rangle=\frac1{2\pi}\int f g\,\dd t\)。自由系数的最佳一致误差是
+\[
+E_N(f)=\inf_{\deg p\le N}\lVert f-p\rVert_{\infty}.
+\]
+
+\begin{lemma}[对偶下界]
+\label{v12:dual}
+设 \(g\in L^{1}\)，并且 \(\hat g(n)=0\) 对一切 \(\abs{n}\le N\)。则对任意 \(f\in L^{\infty}\)，
+\[
+E_N(f)\ \ge\ \frac{\abs{\langle f,g\rangle}}{\lVert g\rVert_{L^{1}(\dd t/2\pi)}}.
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(\deg p\le N\)，\(\langle p,g\rangle=\sum_{\abs{n}\le N}\hat p(n)\hat g(-n)=0\)，故 \(\langle f,g\rangle=\langle f-p,g\rangle\)。又 \(\abs{\langle f-p,g\rangle}\le\lVert f-p\rVert_{\infty}\lVert g\rVert_{L^{1}}\)。对 \(p\) 取下确界即得。
+\end{proof}
+
+记 \(V_M\) 的乘子为 \(\hat V_M(k)=\mathrm{clip}(2-\abs{k}/M,0,1)\)。它等于 \(2F_{2M-1}-F_{M-1}\)，其中 \(F_n\) 是 Fejér 核，\(\lVert F_n\rVert_{L^{1}}=1\)，故 \(\lVert V_M\rVert_{L^{1}}\le 3\)。令 \(g=V_{2N}-V_N\)。则 \(\hat g(k)=0\) 对 \(\abs{k}\le N\)，\(\hat g\ge 0\)，在 \(N\le\abs{k}\le 2N\) 上 \(\hat g(k)=\abs{k}/N-1\)，支撑落在 \([-4N,4N]\)，并且 \(\lVert g\rVert_{L^{1}}\le 6\)。
+
+\begin{proposition}[自由系数的一致下界]
+\label{v12:freelinf}
+设 \(s>1\)，\(N\ge 1\)，\(f^{*}=\sum_n w_n e^{int}\)。则
+\[
+E_N(f^{*})\ \ge\ \frac{C\,2^{-s-1}}{3}\,N^{1-s}.
+\]
+因此
+\[
+\frac{C\,2^{-s-1}}{3}\,N^{1-s}
+\ \le\ \sup_{f\in\mathcal K_{C,s}}E_N(f)
+\ \le\ \frac{2C}{s-1}\,N^{1-s}.
+\]
+对 \(\varepsilon>0\)，所需钟数满足
+\[
+\Bigl(\frac{C\,2^{-s-1}}{3\varepsilon}\Bigr)^{1/(s-1)}
+\ \le\ N_{\mathrm{free}}(\varepsilon)
+\ \le\ \Bigl(\frac{2C}{(s-1)\varepsilon}\Bigr)^{1/(s-1)}+1.
+\]
+即 \(N_{\mathrm{free}}(\varepsilon)\asymp\varepsilon^{-1/(s-1)}\)。
+\end{proposition}
+
+\begin{proof}
+\(\hat g\ge 0\) 且 \(w_n>0\)，故
+\[
+\langle f^{*},g\rangle
+=\sum_n w_n\hat g(n)
+\ge 2\sum_{N<n\le 2N}C n^{-s}\Bigl(\frac nN-1\Bigr).
+\]
+\(n\le 2N\) 时 \(n^{-s}\ge(2N)^{-s}\)。令 \(j=n-N\)，则 \(\sum_{j=1}^{N}j/N=(N+1)/2\)，
+\[
+\langle f^{*},g\rangle
+\ge 2C(2N)^{-s}\cdot\frac{N+1}2
+=C(2N)^{-s}(N+1)
+\ge C\,2^{-s}N^{1-s}.
+\]
+引理~\ref{v12:dual} 与 \(\lVert g\rVert_{L^{1}}\le 6\) 给出
+\(E_N(f^{*})\ge C\,2^{-s}N^{1-s}/6=C\,2^{-s-1}N^{1-s}/3\)。
+
+上界：对每个 \(f\in\mathcal K_{C,s}\)，\(E_N(f)\le\lVert f-S_Nf\rVert_{\infty}\le T_{\infty}(N)\le 2CN^{1-s}/(s-1)\)。\(f^{*}\) 属于该类，故上确界至少是 \(E_N(f^{*})\)。钟数的两端由这两个幂次解出。
+\end{proof}
+
+\begin{remark}
+\label{v12:freecheck}
+常数 \(2^{-s-1}/3\) 来自 \(\lVert g\rVert_{L^{1}}\le 6\)。在 \(2^{16}\) 个等距点上，\(N=5,10,20,40\) 的 \(\lVert g\rVert_{L^{1}}\) 都是 \(1.363\)。这把数值下界放大约 \(4.4\) 倍，不改变阶，也不替换证明里的 \(6\)。
+
+\(s=1.5,2,2.5,3\) 与这四个 \(N\) 上，对偶值落在闭式下界与 \(T_{\infty}(N)\) 之间。\(s=2\)、\(N=5\) 时，对偶值、尾和、网格误差乘 \(N\) 分别是 \(0.1011\)、\(0.3626\)、\(0.872\)。\(N=10\) 时是 \(0.05077\)、\(0.1903\)、\(0.878\)。\(N=20\) 时是 \(0.02541\)、\(0.09754\)、\(0.880\)。\(N=40\) 时是 \(0.01271\)、\(0.04938\)、\(0.880\)。闭式下界是 \(1/(24N)\)。网格值不大于真实误差，不能拿来充当下界。
+\end{remark}
+
+\section{补篇的边界}
+\label{v12:scope}
+
+已经证明的是：定理~\ref{v12:string}、命题~\ref{v12:standing}、命题~\ref{v12:weyl}（渐近）、命题~\ref{v12:diag}、定理~\ref{v12:shiftint}、推论~\ref{v12:shiftrec}、命题~\ref{v12:period}、命题~\ref{v12:diaglap}、命题~\ref{v12:tick}、命题~\ref{v12:delta}、定理~\ref{v12:eikonal}、推论~\ref{v12:eikcases}、定理~\ref{v12:lapm}、定理~\ref{v12:fisher}、推论~\ref{v12:dop}、定理~\ref{v12:parseval}、定理~\ref{v12:kronecker}、定理~\ref{v12:zetarange}、命题~\ref{v12:lines}、定理~\ref{v12:singular}、引理~\ref{v12:sphlin}、定理~\ref{v12:sphdeg}、定理~\ref{v12:sphclass}、推论~\ref{v12:sph3}、推论~\ref{v12:sph2}、命题~\ref{v12:sphmirror}、命题~\ref{v12:trunc}、命题~\ref{v12:truninf}、引理~\ref{v12:dual} 与命题~\ref{v12:freelinf}。
+
+尚未证明的是：猜想~\ref{v12:hl}（余弧的估计）；二维、三维腔里一般区域的清单长度（只给出长方体的渐近）；费舍尔信息给出的是局部界，镜像一类整体歧义没有信息论的处理。逐点误差与跳跃处的吉布斯现象仍在。对偶下界里的 \(6\) 可以再收紧，阶已经定了。带阻尼的钟与常系数方程的瞬态写在下一节。
+
+\section{阻尼钟：复频率}
+\label{v12b:damped}
+
+前面的钟都是无摩擦的（定义~\ref{def:friction}），频率为实数。真实的弹性系统有耗散，响应的瞬态按指数衰减。把频率取成复数，清单就容纳了这一部分。
+
+\begin{definition}[阻尼钟]
+\label{v12b:def}
+设 \(\Omega=\omega+i\gamma\)，\(\omega\in\R\)，\(\gamma\ge0\)。一条阻尼记录写明复频率 \(\Omega\) 与复振幅 \(z=x+iy\)，在时刻 \(t\) 的读数是
+\[
+\operatorname{Re}\bigl(z\,e^{i\Omega t}\bigr)=e^{-\gamma t}\bigl(x\cos\omega t-y\sin\omega t\bigr).
+\]
+\(\gamma=0\) 就是定义~\ref{def:program} 的记录。\(\gamma\) 是衰减率，\(1/\gamma\) 是时间常数，\(Q=\omega/(2\gamma)\) 是品质因数。同相强度、正交强度仍是 \(x,-y\)（定理~\ref{thm:quad}）。
+\end{definition}
+
+\begin{proposition}[阻尼钟上的运算]
+\label{v12b:ops}
+在记录 \(ze^{i\Omega t}\)（\(\Omega\neq0\)）上，
+\[
+T_s:\ z\mapsto ze^{i\Omega s}=\bigl(ze^{-\gamma s}\bigr)e^{i\omega s},\qquad
+D:\ z\mapsto i\Omega z,\qquad
+J:\ z\mapsto \frac{z}{i\Omega},
+\]
+\(J\) 另外生成频率为零的常数记录。时间推移 \(s\) 是移相 \(\omega s\) 再乘衰减 \(e^{-\gamma s}\)。推移的歧义群 \(\{s:\ e^{i\Omega s}=1\}\) 在 \(\gamma>0\) 时是 \(\{0\}\)：阻尼钟没有周期，推移量唯一。定理~\ref{v12:shiftint} 的证明没有用到频率为实数，对阻尼记录仍成立。
+\end{proposition}
+
+\begin{proof}
+\(e^{i\Omega(t+s)}=e^{i\Omega s}e^{i\Omega t}\)。\(|e^{i\Omega s}|=e^{-\gamma s}\)，辐角是 \(\omega s\)。\(e^{i\Omega s}=1\) 当且仅当 \(\gamma s=0\) 且 \(\omega s\in2\pi\Z\)。定理~\ref{v12:shiftint} 只用 \(DT_s=T_sD\) 与 \(D^mJ^m=\mathrm{id}\)。
+\end{proof}
+
+复相位 \(i\Omega t\) 对时间仍是可加的。无摩擦的内容因此改写成：时间推移构成 \(\R\) 的群，经 \(s\mapsto e^{i\Omega s}\) 作用在振幅上。无摩擦时这个作用的模为 \(1\)，是纯移相。
+
+\begin{proposition}[按拍读取阻尼钟]
+\label{v12b:tick}
+设 \(p(t)=e^{-\gamma t}\cos(\omega t+\phi)\)，一拍为 \(\tau\)。则对一切 \(t\)，
+\[
+p(t+\tau)-a\,p(t)+b\,p(t-\tau)=0,\qquad a=2e^{-\gamma\tau}\cos\omega\tau,\quad b=e^{-2\gamma\tau}.
+\]
+在两个不同的时刻各列一式，解出 \(a,b\)，得
+\[
+\gamma=-\frac{\ln b}{2\tau},\qquad \cos\omega\tau=\frac{a}{2\sqrt b}.
+\]
+\(\gamma=0\) 时 \(b=1\)，就是命题~\ref{v12:tick} 的三拍关系。
+\end{proposition}
+
+\begin{proof}
+记 \(\zeta_\pm=e^{\pm i\omega\tau-\gamma\tau}\)，它们是 \(x^{2}-ax+b\) 的两根（和为 \(a\)，积为 \(b\)）。\(p=\tfrac12(ze^{i\Omega t}+\bar ze^{-i\bar\Omega t})\)。把 \(e^{i\Omega t}\) 代入递推，得 \(e^{i\Omega t}(\zeta_+-a+b/\zeta_+)=e^{i\Omega t}(\zeta_+^{2}-a\zeta_++b)/\zeta_+=0\)；\(e^{-i\bar\Omega t}\) 同理对应 \(\zeta_-\)。两个时刻给出 \(a,b\) 的线性方程组，系数行列式非零（\(p\) 不是同一拍上的重复读数）时可解。
+\end{proof}
+
+\begin{remark}
+数值核对：\(\gamma=0.37\)，\(\omega=1.9\)，\(\tau=0.2\)，相位 \(0.4\)。解出 \(a=1.72485\)，\(b=0.862431\)，还原 \(\gamma=0.37000\)，\(\omega=1.90000\)（误差 \(10^{-14}\)）。这是命题~\ref{prop:ident} 在阻尼情形下的离散版本：由几拍读数辨识一条记录的衰减率与频率。\(n\) 条阻尼记录的叠加满足 \(2n\) 阶的线性递推，由 \(4n\) 拍读数可以解出（Prony 方法）。
+\end{remark}
+
+\section{常系数线性微分方程的瞬态}
+\label{v12b:ode}
+
+命题~\ref{prop:ode} 把解写成清单。这一节写出清单里每条记录的来源，并补上瞬态。设
+\[
+P(D)u=f,\qquad P(\lambda)=\sum_{k=0}^{n}a_k\lambda^{k},\quad a_n\neq0,\ a_k\in\R .
+\]
+
+\begin{theorem}[齐次解是阻尼记录的清单]
+\label{v12b:hom}
+设 \(P\) 的根是 \(\lambda_1,\ldots,\lambda_r\)，重数 \(m_1,\ldots,m_r\)。令 \(\Omega_j=-i\lambda_j\)，即 \(e^{\lambda_jt}=e^{i\Omega_jt}\)。齐次方程 \(P(D)u=0\) 的解空间的基是
+\[
+t^{l}e^{i\Omega_jt},\qquad 0\le l<m_j,\ 1\le j\le r .
+\]
+\(a_k\) 为实数时，根成共轭对，实解是共轭对的阻尼记录之和。所有根满足 \(\operatorname{Re}\lambda_j<0\)（即 \(\operatorname{Im}\Omega_j>0\)）当且仅当每个齐次解衰减到零。
+\end{theorem}
+
+\begin{proof}
+由莱布尼茨公式，\(P(D)\bigl(t^{l}e^{\lambda t}\bigr)=\sum_{s=0}^{l}\binom{l}{s}P^{(s)}(\lambda)\,t^{l-s}e^{\lambda t}\)。\(\lambda_j\) 为 \(m_j\) 重根时 \(P^{(s)}(\lambda_j)=0\)（\(s<m_j\)），故每个 \(t^{l}e^{\lambda_jt}\)（\(l<m_j\)）是解。这 \(\sum m_j=n\) 个函数线性无关，解空间维数是 \(n\)。实系数时共轭根成对。衰减：每个基函数在 \(\operatorname{Re}\lambda_j<0\) 时趋于零；若有 \(\operatorname{Re}\lambda_j\ge0\) 的根，对应基函数不趋于零。
+\end{proof}
+
+\begin{theorem}[强迫响应：稳态与共振]
+\label{v12b:forced}
+设 \(f(t)=\operatorname{Re}(Fe^{i\omega t})\)，\(\omega\in\R\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 若 \(P(i\omega)\neq0\)，特解是 \(u_p=\operatorname{Re}\bigl(H(i\omega)Fe^{i\omega t}\bigr)\)，\(H(\lambda)=1/P(\lambda)\)。这条记录的复振幅正是命题~\ref{prop:filter} 里频率 \(\omega\) 上的复增益乘 \(F\)。
+\item 若 \(i\omega\) 是 \(P\) 的单根，特解是 \(u_p=\operatorname{Re}\bigl(\dfrac{F}{P'(i\omega)}\,t\,e^{i\omega t}\bigr)\)。振幅随 \(t\) 线性增长。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（i）\(P(D)e^{i\omega t}=P(i\omega)e^{i\omega t}\)，取实部。（ii）\(P(D)(te^{\mu t})=(tP(\mu)+P'(\mu))e^{\mu t}\)，\(\mu=i\omega\)，\(P(\mu)=0\) 时等于 \(P'(\mu)e^{\mu t}\)。
+\end{proof}
+
+\begin{theorem}[完整解：稳态加瞬态]
+\label{v12b:full}
+设 \(P\) 的根都是单根，\(P(i\omega)\neq0\)。则初值问题 \(P(D)u=\operatorname{Re}(Fe^{i\omega t})\)，\(u^{(k)}(0)=u_k\)（\(0\le k<n\)）的唯一解是
+\[
+u(t)=\operatorname{Re}\bigl(H(i\omega)Fe^{i\omega t}\bigr)+\sum_{j=1}^{n}c_je^{\lambda_jt},
+\]
+其中 \(c_j\) 由范德蒙方程组
+\[
+\sum_{j=1}^{n}c_j\lambda_j^{k}=u_k-\operatorname{Re}\bigl((i\omega)^{k}H(i\omega)F\bigr),\qquad 0\le k<n,
+\]
+唯一确定。瞬态 \(\sum c_je^{\lambda_jt}\) 是 \(n\) 条阻尼记录。所有 \(\operatorname{Re}\lambda_j<0\) 时，\(t\to\infty\) 后只剩稳态那一条频率为 \(\omega\) 的无阻尼记录，瞬态按 \(e^{-\gamma_{\min}t}\) 衰减，\(\gamma_{\min}=\min_j(-\operatorname{Re}\lambda_j)\)。
+\end{theorem}
+
+\begin{proof}
+解的形式由定理~\ref{v12b:hom} 与定理~\ref{v12b:forced}（i）。对 \(k\) 阶导数在 \(0\) 取值，稳态部分给出 \(\operatorname{Re}((i\omega)^{k}H(i\omega)F)\)，瞬态部分给出 \(\sum c_j\lambda_j^{k}\)。\(\lambda_j\) 互异，范德蒙行列式不为零，\(c_j\) 唯一。实系数时 \(\lambda_j\) 成共轭对，对应的 \(c_j\) 也成共轭对，故和是实的。
+\end{proof}
+
+\begin{corollary}[二阶振子]
+\label{v12b:osc}
+\(u''+2\gamma u'+\omega_0^{2}u=F\cos\omega t\)，\(0<\gamma<\omega_0\)。根 \(\lambda_\pm=-\gamma\pm i\omega_d\)，\(\omega_d=\sqrt{\omega_0^{2}-\gamma^{2}}\)。瞬态是一条复频率 \(\Omega=\omega_d+i\gamma\) 的阻尼记录，稳态振幅与相位是
+\[
+\abs{H(i\omega)}F=\frac{F}{\sqrt{(\omega_0^{2}-\omega^{2})^{2}+4\gamma^{2}\omega^{2}}},\qquad
+\arg H(i\omega)=-\operatorname{atan2}(2\gamma\omega,\ \omega_0^{2}-\omega^{2}).
+\]
+\end{corollary}
+
+\begin{proof}
+\(P(i\omega)=\omega_0^{2}-\omega^{2}+2i\gamma\omega\)，取模与辐角。根由二次公式。
+\end{proof}
+
+\begin{remark}
+数值核对：\(\gamma=0.3\)，\(\omega_0=2\)，\(\omega=1.5\)，\(F=1\)，\(u(0)=0.5\)，\(u'(0)=-0.2\)。定理~\ref{v12b:full} 的解与高精度数值积分在 \([0,20]\) 上的最大偏差是 \(3\times10^{-12}\)。稳态振幅 \(0.508164\) 与推论的公式一致。瞬态的复振幅 \(c_1=0.02405+0.13507\,i\)，根 \(-0.3\pm1.97737\,i\)。共振：\(u''+4u=\cos2t\)，特解 \(t\sin2t/4\) 与数值解偏差 \(1.5\times10^{-11}\)。
+\end{remark}
+
+\begin{proposition}[传递函数就是清单]
+\label{v12b:residue}
+设 \(\deg Q<\deg P=n\)，根都是单根。则 \(H(\lambda)=Q(\lambda)/P(\lambda)=\sum_{j}r_j/(\lambda-\lambda_j)\)，\(r_j=Q(\lambda_j)/P'(\lambda_j)\)。系统 \(P(D)u=Q(D)f\) 的脉冲响应是 \(h(t)=\sum_jr_je^{\lambda_jt}\)（\(t>0\)），即复频率 \(-i\lambda_j\)、复振幅 \(r_j\) 的 \(n\) 条阻尼记录。稳态增益 \(H(i\omega)\) 是各条记录在 \(i\omega\) 处的贡献 \(\sum_jr_j/(i\omega-\lambda_j)\) 之和。
+\end{proposition}
+
+\begin{proof}
+部分分式。脉冲响应的拉普拉斯变换是 \(H\)，\(1/(\lambda-\lambda_j)\) 的原函数是 \(e^{\lambda_jt}\)。
+\end{proof}
+
+
+\subsection{重根与广义共振}
+\label{v12b:multiple}
+
+\(D^{-1}\) 表示从 \(0\) 开始的原函数，积分常数取 \(0\)，即 \(D^{-1}t^{q}=t^{q+1}/(q+1)\)。对 \(i\ge 0\) 与任意整数 \(j\)，\(D^{i}D^{j}=D^{i+j}\)。下面的证明只用这一条。
+
+\begin{lemma}[Laurent 形式的特解]
+\label{v12b:laurent}
+设 \(\mu\in\C\)，\(\mu\) 是 \(P\) 的 \(m\) 重根；\(m=0\) 表示 \(P(\mu)\neq 0\)。把 \(1/P(\mu+s)\) 在 \(s=0\) 处展开为
+\[
+\frac{1}{P(\mu+s)}=\sum_{j\ge -m}\gamma_j s^{j}.
+\]
+对次数为 \(p\) 的多项式 \(q\)，记 \(\Lambda q=\sum_{j=-m}^{p}\gamma_j D^{j}q\)。则 \(u=e^{\mu t}\,\Lambda(t^{p})\) 满足 \(P(D)u=t^{p}e^{\mu t}\)，且 \(\Lambda(t^{p})\) 是次数为 \(p+m\) 的多项式。
+\end{lemma}
+
+\begin{proof}
+由 \(D(e^{\mu t}g)=e^{\mu t}(\mu+D)g\)，得 \(P(D)(e^{\mu t}g)=e^{\mu t}P(\mu+D)g\)。对形式幂级数，
+\[
+P(\mu+s)\sum_{j\ge -m}\gamma_j s^{j}=1.
+\]
+把 \(\sum_j\gamma_j D^{j}\) 作用到 \(t^{p}\) 上，\(j>p\) 的项为零，故是有限和。\(P(\mu+D)\) 只含非负幂次，因此可以逐项合并 \(D^{i}D^{j}=D^{i+j}\)，得到 \(P(\mu+D)\Lambda(t^{p})=t^{p}\)。
+\end{proof}
+
+\begin{corollary}[重根共振]
+\label{v12b:resmult}
+设 \(i\omega\) 是 \(P\) 的 \(m\) 重根，\(f=\operatorname{Re}(Fe^{i\omega t})\)。则特解为
+\[
+u_p=\operatorname{Re}\Bigl(Fe^{i\omega t}\sum_{j=-m}^{0}\gamma_j D^{j}1\Bigr),
+\]
+括号中的首项是 \(F\,t^{m}e^{i\omega t}/P^{(m)}(i\omega)\)。\(m=1\) 时就是定理~\ref{v12b:forced}（ii）。
+\end{corollary}
+
+\begin{proof}
+取 \(p=0\)，代入引理~\ref{v12b:laurent}。由 \(\gamma_{-m}=m!/P^{(m)}(\mu)\) 与 \(D^{-m}1=t^{m}/m!\) 得首项。
+\end{proof}
+
+\begin{theorem}[重根情形的完整初值解]
+\label{v12b:ivpmult}
+设 \(P\) 的互异根为 \(\lambda_1,\ldots,\lambda_r\)，重数为 \(m_j\)。设 \(u_p\) 是某个特解，例如由引理~\ref{v12b:laurent} 构造。初值问题 \(P(D)u=f\)，\(u^{(k)}(0)=u_k\)（\(0\le k<n\)）的唯一解是
+\[
+u=u_p+\sum_{j=1}^{r}\sum_{l=0}^{m_j-1}c_{jl}\,t^{l}e^{\lambda_j t},
+\]
+其中 \(c_{jl}\) 由下列线性方程组唯一确定：
+\[
+\sum_{j=1}^{r}\sum_{l=0}^{\min(k,m_j-1)}c_{jl}\,\frac{k!}{(k-l)!}\lambda_j^{k-l}
+=u_k-u_p^{(k)}(0),\qquad 0\le k<n.
+\]
+系数矩阵是合流 Vandermonde（Hermite）矩阵。实系数时 \(c_{jl}\) 对共轭根成共轭，解为实的。
+\end{theorem}
+
+\begin{proof}
+由定理~\ref{v12b:hom}，齐次解的基为 \(t^{l}e^{\lambda_j t}\)。对 \(\lambda\) 的莱布尼茨公式给出
+\[
+\frac{\dd^{k}}{\dd t^{k}}\bigl(t^{l}e^{\lambda t}\bigr)\Big|_{t=0}
+=\binom{k}{l}\,l!\,\lambda^{k-l}
+=\frac{k!}{(k-l)!}\lambda^{k-l}\quad(l\le k),
+\]
+当 \(l>k\) 时为零。这就是方程组的左端。系数矩阵是“系数向量映到初值”的映射在齐次解空间上的矩阵。该映射是双射：线性常微分方程的初值问题解存在唯一，且齐次解空间的维数为 \(n\)。因此矩阵可逆，\(c_{jl}\) 唯一。
+\end{proof}
+
+\begin{remark}
+\label{v12b:intconst}
+积分常数取 \(0\) 的约定只改变齐次部分的系数，不影响结论。
+\end{remark}
+
+\subsection{一般非周期强迫：清单逐条叠加}
+\label{v12b:forcing}
+
+设强迫项为有限个指数多项式之和，每一项是一条强迫记录：
+\[
+f(t)=\sum_{i}\operatorname{Re}\bigl(F_i\,t^{p_i}e^{\mu_i t}\bigr),\qquad \mu_i\in\C.
+\]
+
+\begin{theorem}[清单逐条叠加]
+\label{v12b:super}
+设 \(m_i\) 为 \(\mu_i\) 作为 \(P\) 的根的重数；不是根则 \(m_i=0\)。则
+\[
+u_p=\sum_i\operatorname{Re}\Biggl(F_i\,e^{\mu_i t}\sum_{j=-m_i}^{p_i}\gamma^{(i)}_j D^{j}t^{p_i}\Biggr),
+\]
+其中 \(\sum_j\gamma^{(i)}_j s^{j}\) 是 \(1/P(\mu_i+s)\) 的 Laurent 展开。每一项的次数为 \(p_i+m_i\)。
+\end{theorem}
+
+\begin{proof}
+\(P\) 的系数为实数，故 \(\operatorname{Re}\) 与 \(P(D)\) 可交换。由线性性，逐项求解再相加即可。每一项由引理~\ref{v12b:laurent} 给出。
+\end{proof}
+
+\begin{remark}[非共振与共振各一条]
+\label{v12b:exsplit}
+考虑 \(u''+4u=e^{-t}+t\)。
+
+对 \(e^{-t}\)：\(\mu=-1\)，\(P(-1)=5\neq 0\)，\(m=0\)，\(\gamma_0=1/5\)，特解 \(e^{-t}/5\)。代入：\(u''+4u=e^{-t}/5+4e^{-t}/5=e^{-t}\)。
+
+对 \(t\)：\(\mu=0\)，\(1/P(s)=1/(4+s^{2})=\tfrac14-\tfrac{s^{2}}{16}+\cdots\)，\(p=1\)，\(\Lambda(t)=\tfrac14 t\)。特解 \(t/4\)。代入：\(4\cdot t/4=t\)。
+
+故 \(u_p=e^{-t}/5+t/4\)。
+\end{remark}
+
+\begin{remark}[共振的非周期多项式型强迫]
+\label{v12b:exres}
+考虑 \(u''+4u=t\cos 2t=\operatorname{Re}(te^{2it})\)。这里 \(\mu=2i\)，\(P(2i+s)=s^{2}+4is\)，\(m=1\)，\(p=1\)。
+\[
+\frac{1}{P(2i+s)}=\frac{1}{s(4i+s)}=\frac{-i/4}{s}+\frac{1}{16}+\frac{i}{64}s+\cdots .
+\]
+即 \(\gamma_{-1}=-i/4\)，\(\gamma_0=1/16\)，\(\gamma_1=i/64\)。于是
+\[
+g(t)=\gamma_{-1}\frac{t^{2}}{2}+\gamma_0 t+\gamma_1=-\frac{i}{8}t^{2}+\frac{t}{16}+\frac{i}{64}.
+\]
+直接验证：\(P(2i+D)=D^{2}+4iD\)，\(Dg=-it/4+1/16\)，\(D^{2}g=-i/4\)，于是
+\[
+D^{2}g+4i\,Dg=-i/4+t+i/4=t.
+\]
+取实部得
+\[
+u_p=\frac{t}{16}\cos 2t+\Bigl(\frac{t^{2}}{8}-\frac{1}{64}\Bigr)\sin 2t.
+\]
+与推论~\ref{v12b:resmult} 的首项一致：这里 \(m=1\)、\(p=1\)，振幅按 \(t^{2}\) 增长。
+\end{remark}
+
+\begin{theorem}[一般 \(f\)：Duhamel 公式]
+\label{v12b:duhamel}
+设 \(f\) 在 \([0,\infty)\) 上连续。令 \(h\) 为齐次方程的解，满足 \(h(0)=\cdots=h^{(n-2)}(0)=0\)，\(h^{(n-1)}(0)=1/a_n\)。则初值问题的解为
+\[
+u(t)=u_{\mathrm{hom}}(t)+\int_0^{t}h(t-s)f(s)\,\dd s,
+\]
+其中 \(u_{\mathrm{hom}}\) 是满足初值的齐次解。在单根情形 \(h(t)=\sum_j e^{\lambda_j t}/P'(\lambda_j)\)，与命题~\ref{v12b:residue} 的脉冲响应一致。
+\end{theorem}
+
+\begin{proof}
+令 \(v(t)=\int_0^{t}h(t-s)f(s)\,\dd s\)。对 \(1\le k\le n-1\)，求导时边界项为 \(h^{(k-1)}(0)f(t)\)，而 \(k-1\le n-2\)，它们都为零，故
+\[
+v^{(k)}(t)=\int_0^{t}h^{(k)}(t-s)f(s)\,\dd s,
+\]
+且 \(v^{(k)}(0)=0\)，\(v(0)=0\)。再求一次导，边界项 \(h^{(n-1)}(0)f(t)=f(t)/a_n\) 出现，于是
+\[
+P(D)v=a_n v^{(n)}+\sum_{k<n}a_k v^{(k)}
+=f(t)+\int_0^{t}\Bigl(\sum_k a_k h^{(k)}(t-s)\Bigr)f(s)\,\dd s=f(t),
+\]
+因为 \(P(D)h=0\)。
+\end{proof}
+
+\begin{remark}
+\label{v12b:duhagree}
+对指数多项式强迫，定理~\ref{v12b:duhamel} 与定理~\ref{v12b:super} 给出的解相差一个齐次解，因此两者一致，只是积分常数的约定不同。
+\end{remark}
+
+\section{噪声下 Prony 辨识的条件数}
+\label{v12b:noise}
+
+\subsection{模型}
+\label{v12b:pronymodel}
+
+设 \(\zeta_j=e^{i\Omega_j\tau}\)，\(\rho_j=\abs{\zeta_j}=e^{-\gamma_j\tau}\)，\(j=1,\ldots,p\)。\(p=2n\)，共轭对计入。采样模型为
+\[
+y_k=\sum_{j=1}^{p}c_j\zeta_j^{k}+e_k,\qquad 0\le k<N,
+\]
+其中 \(e_k\) 为独立同分布的高斯噪声，方差 \(\sigma^{2}\)。Hankel 矩阵要有至少 \(p\) 行与 \(p\) 列时，\(N\ge 2p-1=4n-1\)。前面按 \(4n\) 拍来写，下界少一拍。
+
+Hankel 矩阵 \(H\in\C^{L\times M}\)，\(H_{ik}=y_{i+k}\)，\(L+M-1=N\)，\(L,M\ge p\)。
+
+\subsection{Hankel 分解与条件数上界}
+\label{v12b:hanksec}
+
+\begin{proposition}[Hankel 分解与条件数上界]
+\label{v12b:hankel}
+无噪声时 \(H_0=ACB\)，其中 \(A_{ij}=\zeta_j^{i}\)（\(L\times p\)），\(C=\operatorname{diag}(c_j)\)，\(B_{jk}=\zeta_j^{k}\)（\(p\times M\)）。若 \(\zeta_j\) 互异，则
+\[
+\kappa(H_0)\le\kappa(A)\,\kappa(B)\cdot\frac{\max_j\abs{c_j}}{\min_j\abs{c_j}},
+\qquad
+\kappa(X)=\frac{\sigma_1(X)}{\sigma_p(X)}.
+\]
+\end{proposition}
+
+\begin{proof}
+由 \(\zeta_j\) 互异，\(A\) 列满秩，\(B\) 行满秩。对 \(X\in\C^{L\times p}\) 与 \(Y\in\C^{p\times M}\)，有 \(\sigma_p(XY)\ge\sigma_p(X)\sigma_p(Y)\)，以及 \(\sigma_1(XY)\le\sigma_1(X)\sigma_1(Y)\)。再由 \(\lVert CBv\rVert\ge\min\abs{c_j}\cdot\lVert Bv\rVert\) 与 \(\lVert CBv\rVert\le\max\abs{c_j}\cdot\lVert Bv\rVert\)，得
+\[
+\sigma_p(H_0)\ge\sigma_p(A)\min_j\abs{c_j}\,\sigma_p(B),
+\qquad
+\sigma_1(H_0)\le\sigma_1(A)\max_j\abs{c_j}\,\sigma_1(B).
+\]
+相除即得结论。
+\end{proof}
+
+这是严格的上界。条件数分成三部分：节点（阻尼与频率）、矩阵的形状（\(L,M\)）、幅值比。
+
+\subsection{阻尼改变有效幅值}
+\label{v12b:dampsec}
+
+\begin{proposition}[阻尼改变有效幅值]
+\label{v12b:dampamp}
+把列归一化：\(A=\bar A\,D_A\)，\(D_A=\operatorname{diag}(\lVert A_{:,j}\rVert)\)。则 \(H_0=\bar A(D_A C)B\)。而 \(\rho_j\neq 1\) 时
+\[
+\lVert A_{:,j}\rVert^{2}=\sum_{i=0}^{L-1}\rho_j^{2i}=\frac{1-\rho_j^{2L}}{1-\rho_j^{2}}
+\approx\min\Bigl(L,\ \frac{1}{2\gamma_j\tau}\Bigr).
+\]
+因此有效幅值满足
+\[
+\tilde c_j^{\,2}\approx\abs{c_j}^{2}\min\Bigl(L,\frac{1}{2\gamma_j\tau}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+前一式是几何级数。\(\rho_j=e^{-\gamma_j\tau}\)。\(2\gamma_j\tau\) 小且衰减在窗口内已经完成时，和接近 \(1/(2\gamma_j\tau)\)；窗口短于衰减时间时，和接近 \(L\)。
+\end{proof}
+
+阻尼大的模式只在前约 \(N_j=1/(2\gamma_j\tau)\) 个采样点上有效。于是 \(\max\tilde c/\min\tilde c\) 中出现的比值约为 \(\sqrt{L_{\max}/L_{\min}}\)，其中 \(L_j=\min(L,1/(2\gamma_j\tau))\)。阻尼差异越大，幅值比越大，条件数越差。这是噪声下阻尼辨识困难的结构性原因。
+
+\subsection{有效窗口与分辨率}
+\label{v12b:window}
+
+把有效窗口记为 \(T_{\mathrm{eff}}\approx N_j\tau\)。节点的分辨可取瑞利型的经验判据
+\[
+\abs{\Omega_i-\Omega_j}\gtrsim\frac{2\pi}{T_{\mathrm{eff}}}.
+\]
+这是经验判据，不是定理。常数 \(2\pi\) 只表示阶为 \(1\)。对单位圆上的节点，Vandermonde 奇异值的界可参考 Moitra（2015），其形式是 \(\sigma_{\min}^{2}\ge L-1-2\pi/\Delta\)（\(\Delta\) 为节点在弧度意义下的最小间距）。具体常数以原文为准，使用前需核对。
+
+\begin{conjecture}[多模阻尼的分辨极限]
+\label{v12b:resolv}
+设两条阻尼记录的复频率为 \(\Omega_j=\omega_j+i\gamma_j\)，\(j=1,2\)，\(\gamma_j\ge 0\)，窗口长度为 \(T\)。二者在该窗口内可分辨，必须
+\[
+\abs{\Omega_1-\Omega_2}\gtrsim\frac{1}{T},
+\]
+并且衰减后的有效幅值比不能太大。有效幅值是命题~\ref{v12b:dampamp} 的 \(\tilde c_j\)。以 \((\omega_2-\omega_1,\gamma_2-\gamma_1)\) 为坐标，这两条必要条件划出频率—阻尼平面上的可辨识区域。待分辨的两只模式已经给定时，区域给出窗口应有的长度，用来选取传感器测试信号的时长。
+\end{conjecture}
+
+这条猜想尚未证明。它不代替多模情形的 Cramér–Rao 矩阵，也不把上面的瑞利判据升成定理。
+
+\subsection{单模的联合下界与最优窗口}
+\label{v12b:crbsec}
+
+观测模型是
+\[
+y_k=Ae^{-\gamma k\tau}\cos(\omega k\tau+\varphi)+e_k,\qquad k=0,\ldots,N-1,
+\]
+\(e_k\) 独立同分布，方差 \(\sigma^{2}\) 已知。记 \(T=N\tau\)，\(x=\gamma T\)，\(u_k=k\tau\)，\(g_k=e^{-\gamma u_k}\)，以及
+\[
+G=\sum_k g_k^{2},\qquad
+H=\sum_k u_k g_k^{2},\qquad
+S=\sum_k u_k^{2} g_k^{2},\qquad
+V=\frac{GS-H^{2}}{G^{2}}.
+\]
+\(V\) 是时间 \(u_k\) 在权 \(g_k^{2}\) 下的方差。假设：
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+\item \(\abs{1-e^{2i\omega\tau}}\ge c>0\)，即 \(\omega\tau\) 不接近 \(\pi\) 的整数倍；
+\item \(\gamma\tau\to 0\)，\(x\) 固定，\(N\) 充分大。
+\end{enumerate}
+定义
+\[
+F(x)=\bigl(1-e^{-2x}\bigr)\Bigl(1-\Bigl(\frac{x}{\sinh x}\Bigr)^{2}\Bigr).
+\]
+
+\begin{proposition}[单模的联合 Cramér–Rao 下界]
+\label{v12b:crb}
+在（H1）（H2）下：
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \(\gamma\) 的克拉美–罗下界是
+\[
+\operatorname{CRB}(\gamma)=\frac{2\sigma^{2}}{A^{2}GV}\,(1+O(\gamma\tau))
+=\frac{16\,\gamma^{3}\tau\,\sigma^{2}}{A^{2}F(x)}\,\bigl(1+O(\gamma\tau)+O(N^{-1})\bigr).
+\]
+\(\omega\) 的下界与之相同。二者相等。把振幅当成已知、只留下 \(\gamma\) 的对角元，长窗口下界少一个因子 \(\sqrt{2}\)，那不是联合估计的下界。
+\item 相对精度渐近地满足
+\[
+\frac{\operatorname{sd}(\hat\gamma)}{\gamma}\ \ge\ \frac{4\sigma}{A}\sqrt{\frac{\gamma\tau}{F(x)}}.
+\]
+\(x\to\infty\) 时右端趋于 \(4(\sigma/A)\sqrt{\gamma\tau}\)。
+\item 时间代价与方差的乘积是
+\[
+T\cdot\operatorname{CRB}(\gamma)=16\,\gamma^{2}\tau\Bigl(\frac{\sigma}{A}\Bigr)^{2}\cdot\frac{x}{F(x)}.
+\]
+\(x/F(x)\) 在 \((0,\infty)\) 上趋于两端的无穷，因而取到极小值。定理~\ref{v12b:xstar} 证明这个极小点唯一，并且落在 \((2,2.02)\)。数值求根给出 \(x^{*}=2.01748\)，极小值是 \(2.92737\)。在 \(x=1.9,2.0,2.1\) 处，\(x/F(x)\) 分别是 \(2.936,2.928,2.931\)。
+\item 若要求 \(\operatorname{sd}(\hat\gamma)/\gamma\le r\)，最短窗口 \(x_r\) 是 \(F(x)=16\gamma\tau(\sigma/A)^{2}/r^{2}\) 的唯一解，记录长度为 \(N_r=x_r/(\gamma\tau)\)。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+令 \(a=A\cos\varphi\)，\(b=-A\sin\varphi\)。这是 \((A,\varphi)\) 到 \((a,b)\) 的光滑重参数化，不改变 \(\gamma\) 的舒尔补信息。在平均化近似下结果只依赖于 \(A\)，故取 \(\varphi=0\)，即 \(a=A\)、\(b=0\)。有限 \(N\) 上与相位严格无关，没有证明。记 \(c_k=\cos\omega u_k\)，\(s_k=\sin\omega u_k\)。
+
+对 \(j=0,1,2\)，
+\[
+\sum_k u_k^{j}g_k^{2}\cos(2\omega u_k)=O(\gamma\tau)\sum_k u_k^{j}g_k^{2},
+\]
+正弦同样。令 \(q=e^{-2\gamma\tau}\)，\(z=e^{2i\omega\tau}\)。由（H1），\(\gamma\tau\) 足够小时 \(\abs{1-qz}\ge c/2\)，故 \(\sum_k k^{j}(qz)^{k}\) 关于 \(N\) 一致有界，而 \(\sum_k k^{j}q^{k}\asymp j!/(2\gamma\tau)^{j+1}\)。两者之比为 \(O(\gamma\tau)\)。这个 \(O\) 的常数没有写出来。由 \(\cos^{2}=\tfrac12(1+\cos 2\cdot)\) 与 \(\sin\cos=\tfrac12\sin 2\cdot\)，
+\[
+\sum_k g_k^{2}c_k^{2}\simeq\frac G2,\qquad
+\sum_k g_k^{2}s_k^{2}\simeq\frac G2,\qquad
+\sum_k g_k^{2}c_k s_k\simeq 0.
+\]
+
+偏导数为 \(\partial_a\mu_k=g_kc_k\)，\(\partial_b\mu_k=g_ks_k\)，\(\partial_{\gamma}\mu_k=-u_kg_k(ac_k+bs_k)\)，\(\partial_{\omega}\mu_k=u_kg_k(-as_k+bc_k)\)。在 \(b=0\)、\(a=A\) 下，\(\sigma^{2}\) 乘 Fisher 矩阵的元素是
+\[
+I_{aa}\simeq\tfrac G2,\quad
+I_{bb}\simeq\tfrac G2,\quad
+I_{a\gamma}\simeq-\tfrac A2 H,\quad
+I_{b\omega}\simeq-\tfrac A2 H,\quad
+I_{\gamma\gamma}\simeq\tfrac{A^{2}}2 S,\quad
+I_{\omega\omega}\simeq\tfrac{A^{2}}2 S.
+\]
+\(I_{a\omega}\)、\(I_{b\gamma}\)、\(I_{\gamma\omega}\) 是 \(O(\gamma\tau)\) 的相对量，或为零。矩阵按 \(\{a,\gamma\}\) 与 \(\{b,\omega\}\) 分成两块。振幅与阻尼的交叉项 \(I_{a\gamma}\) 不为零：它的平均是 \(-\tfrac12 H\)，对应 \(-\tfrac12\tau k A e^{-2\gamma k\tau}\) 对 \(k\) 求和，不能丢掉。
+
+\(\{a,\gamma\}\) 块是
+\[
+\begin{pmatrix}G/2&-AH/2\\-AH/2&A^{2}S/2\end{pmatrix},
+\qquad
+\det=\frac{A^{2}}{4}(GS-H^{2}).
+\]
+其逆的 \((\gamma,\gamma)\) 元是 \((G/2)/\det=2G/(A^{2}(GS-H^{2}))\)。乘以 \(\sigma^{2}\)，
+\[
+\operatorname{CRB}(\gamma)=\frac{2\sigma^{2}}{A^{2}GV}.
+\]
+\(\{b,\omega\}\) 块结构相同，故 \(\operatorname{CRB}(\omega)\) 相同。这是（a）的第一个等式。
+
+用积分近似，相对误差 \(O(\gamma\tau)+O(N^{-1})\)：
+\[
+G\simeq\frac{1-e^{-2x}}{2\gamma\tau}.
+\]
+\(V\) 是 \([0,T]\) 上指数权 \(e^{-\lambda u}\)（\(\lambda=2\gamma\)）的截断方差。令 \(Z(\lambda)=\int_0^{T}e^{-\lambda u}\,\dd u=(1-e^{-\lambda T})/\lambda\)。指数族的方差是 \(\frac{\dd^{2}}{\dd\lambda^{2}}\log Z\)，等于
+\[
+\frac1{\lambda^{2}}-\frac{T^{2}e^{-\lambda T}}{(1-e^{-\lambda T})^{2}}.
+\]
+代入 \(\lambda=2\gamma\)、\(\lambda T=2x\)，并用 \((1-e^{-2x})^{2}e^{2x}=4\sinh^{2}x\)，得
+\[
+V\simeq\frac1{4\gamma^{2}}\Bigl(1-\frac{x^{2}}{\sinh^{2}x}\Bigr).
+\]
+于是 \(GV\simeq F(x)/(8\gamma^{3}\tau)\)，代入上式，
+\[
+\operatorname{CRB}(\gamma)\simeq\frac{16\gamma^{3}\tau\sigma^{2}}{A^{2}F(x)}.
+\]
+这是（a）。只保留对角元 \(I_{\gamma\gamma}\) 时，长窗口的标准差下界是 \((\sigma/A)\sqrt{8\gamma^{3}\tau}\)。联合下界在 \(F\to 1\) 时是 \(4(\sigma/A)\sqrt{\gamma^{3}\tau}\)，二者相差 \(\sqrt{2}\)。
+
+（b）由 \(\operatorname{sd}(\hat\gamma)^{2}/\gamma^{2}\ge 16\gamma\tau(\sigma/A)^{2}/F(x)\) 开方得到。
+
+（c）由 \(T=x/\gamma\) 直接得到乘积。\(x\to 0\) 时 \(F(x)\sim\tfrac23 x^{3}\)，故 \(x/F(x)\sim 3/(2x^{2})\to\infty\)。\(x\to\infty\) 时 \(x/F(x)\sim x\to\infty\)。由连续性，\(x/F(x)\) 在 \((0,\infty)\) 上有极小值点。定理~\ref{v12b:xstar} 证明这个极小点唯一，并且落在 \((2,2.02)\)。记
+\[
+\Phi(x)=\frac{\dd}{\dd x}\log\frac{x}{F(x)}
+=\frac1x-\frac{2}{e^{2x}-1}-\frac{Q'(x)}{Q(x)},
+\]
+其中 \(Q(x)=1-(x/\sinh x)^{2}\)，\(R=Q'/Q\)，
+\[
+Q'(x)=-\frac{2x}{\sinh x}\cdot\frac{\sinh x-x\cosh x}{\sinh^{2}x}.
+\]
+这个 \(\Phi\) 与 \(\log(x/F)\) 的差商一致。求根给出 \(x^{*}=2.01748\)，\(x^{*}/F(x^{*})=2.92737\)。区间算术把 \(\Phi(2)\) 收成负、把 \(\Phi(2.02)\) 收成正。数值上 \(\Phi(1)=-0.9558\)，\(\Phi(2)=-6.887\times 10^{-3}\)，\(\Phi(2.02)=9.795\times 10^{-4}\)，\(\Phi(2.5)=0.1338\)，\(\Phi(3)=0.1960\)。
+
+（d）\(1-e^{-2x}\) 递增。\(x/\sinh x\) 递减，因为其导数的分子 \(\sinh x-x\cosh x<0\)，即 \(\tanh x<x\)（\(x>0\)）。故 \(F\) 递增，\(F(x)\) 等于给定正数的解唯一。
+\end{proof}
+
+\begin{lemma}[夹逼]
+\label{v12b:phisand}
+对 \(x>0\)，
+\[
+1-\frac x3-R(x)\ \le\ \Phi(x)\ \le\ 1-R(x).
+\]
+\end{lemma}
+
+\begin{proof}
+由 \(\coth x=1/x+\sum_{k\ge 1}2x/(x^{2}+k^{2}\pi^{2})\) 与 \(2/(e^{2x}-1)=\coth x-1\)，
+\[
+\Phi=1+\Bigl(\frac1x-\coth x\Bigr)-R.
+\]
+又 \(0\le\coth x-1/x\le\sum_{k\ge 1}2x/(k^{2}\pi^{2})=x/3\)，因为 \(\sum k^{-2}=\pi^{2}/6\)。代入即得。
+\end{proof}
+
+\begin{lemma}[\(x\ge 3\) 时 \(\Phi>0\)]
+\label{v12b:philarge}
+对 \(x\ge 3\)，\(\Phi(x)>0\)。
+\end{lemma}
+
+\begin{proof}
+记 \(h=x/\sinh x\)。则 \(Q'=-2hh'\)，其中 \(h'=(\sinh x-x\cosh x)/\sinh^{2}x\)。丢掉 \(x\cosh x-\sinh x\) 里的 \(\sinh x\)，得 \(0<Q'\le 2x^{2}\cosh x/\sinh^{3}x\)。令 \(\varepsilon=e^{-2x}\)。则
+\[
+\frac{\cosh x}{\sinh^{3}x}=\frac{4(1+\varepsilon)}{(1-\varepsilon)^{3}}\,e^{-2x}.
+\]
+\(x\ge 3\) 时 \(\varepsilon\le e^{-6}\)，而 \((1+\varepsilon)/(1-\varepsilon)^{3}\) 随 \(\varepsilon\) 增大。以 \(25\) 位计算，\(4(1+e^{-6})/(1-e^{-6})^{3}=4.03988\le 4.04\)。故 \(\cosh x/\sinh^{3}x\le 4.04\,e^{-2x}\)，从而 \(Q'\le 8.08\,x^{2}e^{-2x}\)。
+
+\(x/\sinh x\) 递减，因为其导数的分子 \(\sinh x-x\cosh x<0\)。故 \(Q\) 递增，\(Q(x)\ge Q(3)\)。同一精度给出 \(Q(3)=0.910320888\)，于是 \(R\le 8.88\,x^{2}e^{-2x}\)。又 \(2/(1-e^{-6})=2.00497\le 2.01\)，故
+\[
+\Phi(x)\ge\frac1x-\bigl(8.88\,x^{2}+2.01\bigr)e^{-2x}.
+\]
+记 \(g(x)=x(8.88\,x^{2}+2.01)e^{-2x}\)。只需 \(g(x)<1\)。\(g(3)=0.60925<0.61<1\)。又
+\[
+(\log g)'=\frac1x+\frac{17.76\,x}{8.88\,x^{2}+2.01}-2<\frac1x+\frac2x-2=\frac3x-2.
+\]
+\(x\ge 3\) 时 \(3/x-2\le -1<0\)，故 \(g\) 严格递减，\(g(x)\le g(3)<1\)。
+\end{proof}
+
+\begin{lemma}[小正数上 \(R>1\)]
+\label{v12b:phismall}
+对 \(0<x\le 1/20\)，\(R(x)>1\)。再由引理~\ref{v12b:phisand}，\(\Phi(x)<0\)。
+\end{lemma}
+
+\begin{proof}
+\(x>0\) 时 \(0<x/\sinh x<1\)，故 \(Q>0\)，\(R>1\) 等价于 \(Q'>Q\)。记
+\[
+N=2x^{2}\cosh x-2x\sinh x-\sinh^{3}x+x^{2}\sinh x.
+\]
+则 \(Q'-Q=N/\sinh^{3}x\)。分母为正，故只需 \(N>0\)。
+
+泰勒公式写到余项：\(\sinh x=S+r_{s}\)，\(\cosh x=C_{0}+r_{c}\)，其中 \(S=x+x^{3}/6+x^{5}/120\)，\(C_{0}=1+x^{2}/2+x^{4}/24\)，并且 \(0\le r_{s}\le x^{7}\cosh x/5040\)，\(0\le r_{c}\le x^{6}\cosh x/720\)。丢掉非负项 \(2x^{2}r_{c}\) 与 \(x^{2}r_{s}\)，
+\[
+N\ge P-2xr_{s}-\bigl((S+r_{s})^{3}-S^{3}\bigr).
+\]
+\(P\) 是把 \(\sinh\)、\(\cosh\) 换成 \(S\)、\(C_{0}\) 之后的多项式，
+\[
+P=\frac23 x^{4}-\frac13 x^{5}+\frac1{15}x^{6}-\frac1{10}x^{7}
+-\frac7{540}x^{9}-\frac{13}{14400}x^{11}-\frac1{28800}x^{13}-\frac1{1728000}x^{15}.
+\]
+余项的公比不超过 \(y^{2}/30\)。故 \(y\le 1/20\) 时
+\[
+\cosh y<1+\frac{y^{2}}2+\frac{y^{4}/24}{1-y^{2}/30}< \frac{401}{400},
+\]
+从而 \(r_{s}\le x^{7}/5000\)。又 \(S\le(1201/1200)x\)。
+
+因为 \(3(1201/1200)^{2}<301/100\)，故 \(3S^{2}<(301/100)x^{2}\)。由 \(x\le 1/20\)，
+\[
+3Sr_{s}\le 3\cdot\frac{1201}{1200}\cdot\frac1{5000}\cdot\frac1{20^{6}}x^{2}<10^{-10}x^{2},
+\]
+并且 \(r_{s}^{2}\le x^{14}/25000000<10^{-20}x^{2}\)。故 \(3Sr_{s}+r_{s}^{2}<x^{2}/100\)。于是
+\[
+(S+r_{s})^{3}-S^{3}\le r_{s}\cdot\frac{302}{100}x^{2}\le\frac1{1600}x^{9},
+\qquad
+2xr_{s}\le\frac1{2500}x^{8}.
+\]
+丢掉 \(P\) 的正项 \(x^{6}/15\)。对 \(0<x\le 1/20\)，
+\begin{align*}
+\frac{N}{x^{4}}
+&\ge\frac23-\frac x3-\frac1{10}x^{3}-\frac1{2500}x^{4}-\frac1{1600}x^{5}\\
+&\quad-\frac7{540}x^{5}-\frac{13}{14400}x^{7}
+-\frac1{28800}x^{9}-\frac1{1728000}x^{11}.
+\end{align*}
+右端随 \(x\) 增大而减小。在 \(x=1/20\) 处，减掉的总和小于 \(0.01668\)。故 \(N/x^{4}>2/3-0.01668>0.64>0\)。
+\end{proof}
+
+\begin{theorem}[极小点唯一]
+\label{v12b:xstar}
+\(\Phi\) 在 \((0,\infty)\) 上恰有一个零点 \(x^{*}\)。它落在 \((2,2.02)\)。\(x/F(x)\) 在该点取到唯一极小。求根给出 \(x^{*}=2.01748\)，极小值 \(2.92737\)。这两位小数来自求根。括号 \((2,2.02)\) 来自下面的区间算术。
+\end{theorem}
+
+\begin{proof}
+引理~\ref{v12b:phismall} 给出 \((0,1/20]\) 上 \(R>1\)，故 \(\Phi\le 1-R<0\)。在 \([1/20,1.3]\) 上把区间分成 \([0.05,0.5]\)、\([0.5,1]\)、\([1,1.3]\)。mpmath 的区间算术、\(25\) 位、二分深度不超过 \(24\)，三段上 \(R\) 的区间下端都大于 \(1\)。故 \((0,1.3]\) 上 \(\Phi<0\)。整段 \([10^{-6},1.3]\) 不能一次认证：\(Q\) 的区间包络会穿过 \(0\)，这是依赖问题，不是变号。
+
+引理~\ref{v12b:philarge} 给出 \(x\ge 3\) 时 \(\Phi>0\)。在 \([1.3,3]\) 上，同一套区间算术、\(50\) 位、深度不超过 \(40\)，\(\Phi'\) 的区间下端大于 \(0\)。故 \(\Phi\) 在这段严格递增。点区间给出 \(\Phi(1.3)<0<\Phi(3)\)，以及 \(\Phi(2)<0<\Phi(2.02)\)。因此 \((1.3,3)\) 内恰有一个零点，并且落在 \((2,2.02)\)。\((0,1.3]\) 上为负，\([3,\infty)\) 上为正，没有别的零点。
+
+\(x/F(x)>0\)，其导数与 \(\Phi\) 同号。故 \(x/F\) 在 \(x^{*}\) 之前严格递减，之后严格递增，极小点唯一。
+\end{proof}
+
+\begin{remark}
+\label{v12b:wincheck}
+（c）省的是单位时间上的方差。（d）是给定相对精度时的最短记录。精度已经给定时，取 \(x_r\)，不取 \(x^{*}\)。
+
+Monte Carlo 的参数是 \(A=1\)，\(\gamma=0.02\)，\(\omega=0.7\)，\(\varphi=0.3\)，\(\tau=1\)，\(\sigma=0.05\)，重复 \(1000\) 次，起点在真值的 \(1\%\) 邻域内，用列文伯格–马夸尔特极小化。九个窗口 \(N=20,40,60,80,100,120,160,240,320\) 的收敛比例都是 \(1\)。\(T\) 乘样本方差与 \(T\) 乘四参数精确下界的相对差不超过 \(4.7\%\)，与样本方差的相对标准误 \(\sqrt{2/1000}\approx 4.5\%\) 同一量级。闭式比精确下界高出的比例，在 \(N=60\) 为 \(4.2\%\)，在 \(N=40\) 为 \(0.3\%\)，其余落在 \(1.2\%\) 与 \(3.2\%\) 之间。\(\gamma\tau=0.02\) 固定，这项差不随 \(N\) 消失。这九个窗口里，\(T\) 乘精确下界在 \(N=100\)（\(x=2\)）最小，等于 \(4.539\times 10^{-5}\)；同一点的闭式是 \(4.684\times 10^{-5}\)。相对精度 \(r=0.05\) 时，\(x_r=1.170\)，\(N_r=58.50\)。这次核对用了一个相位 \(\varphi=0.3\)，不是有限 \(N\) 上对一切相位的证明。
+\end{remark}
+
+\subsection{平均化的显式常数与相位}
+\label{v12b:avgsec}
+
+记 \(q=e^{-2\gamma\tau}\)，\(z=e^{2i\omega\tau}\)，\(c=\abs{1-z}=2\abs{\sin\omega\tau}\)。设 \(2\gamma\tau<c\)，\(x=\gamma\tau N\)，则 \(q^{N}=e^{-2x}\)。
+
+\begin{lemma}[平均化的显式常数]
+\label{v12b:avg}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item 对 \(j=0\)，
+\[
+\frac{\bigl|\sum_{k<N}g_k^{2}e^{2i\omega u_k}\bigr|}{G}
+\le\frac{2(1-q)}{\bigl(c-(1-q)\bigr)(1-e^{-2x})}
+\le\frac{4\gamma\tau}{(c-2\gamma\tau)(1-e^{-2x})}.
+\]
+\item 对 \(j=1\)，把分母换成小步长近似之后，
+\[
+\frac{\bigl|\sum_k u_k g_k^{2}e^{2i\omega u_k}\bigr|}{H}
+\lesssim\frac{8x\,\gamma\tau}{(c-2\gamma\tau)^{2}\bigl(1-(1+2x)e^{-2x}\bigr)}.
+\]
+这一行的分母不是封闭的不等式。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+（a）几何和 \(\sum_{k<N}(qz)^{k}=(1-(qz)^{N})/(1-qz)\)，模长不超过 \(2/\abs{1-qz}\)。而 \(\abs{1-qz}\ge c-(1-q)\)。又 \(G=(1-q^{N})/(1-q)\)，相除即得第一式。\(1-q\le 2\gamma\tau\) 给出第二式。
+
+（b）\(\sum_{k<N}kr^{k}=r\bigl(1-Nr^{N-1}+(N-1)r^{N}\bigr)/(1-r)^{2}\)。\(\abs{r}\le 1\) 时模长不超过 \(2N/\abs{1-r}^{2}\)。分母 \(\sum k q^{k}\) 在小步长下写成 \(\bigl(1-(1+2x)e^{-2x}\bigr)/(2\gamma\tau)^{2}\)。代入 \(N=x/(\gamma\tau)\) 得到所示的阶。欧拉–麦克劳林修正的常数没有写下。
+\end{proof}
+
+两项都是 \(O(\gamma\tau)\)，常数依赖 \(x\) 与 \(c\)。\(c\) 变小，即 \(\omega\tau\) 接近 \(\pi\) 的整数倍时，常数变大。这与（H1）一致。
+
+数值核对取 \(\gamma=0.02\)，\(\tau=1\)，\(\omega=0.7\)，此时 \(c=1.288\)。\(N=50,100,200,400\) 时，左端与（a）的上界之比是 \(0.446,0.486,0.484,0.484\)，都小于 \(1\)。
+
+\begin{proposition}[相位]
+\label{v12b:phi}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对 \((A,\varphi)\mapsto(a,b)=(A\cos\varphi,-A\sin\varphi)\)，\(\operatorname{CRB}(\gamma)\) 精确不变。
+\item 在引理~\ref{v12b:avg}（a）的条件下，\(\gamma\tau\) 足够小时，存在只依赖 \(x\) 与 \(c\) 的常数 \(C_0\)，使对一切相位，
+\[
+\Bigl|\frac{\operatorname{CRB}_{\varphi}(\gamma)}{\operatorname{CRB}_{\mathrm{avg}}(\gamma)}-1\Bigr|\le C_0\,\gamma\tau,
+\]
+其中 \(\operatorname{CRB}_{\mathrm{avg}}\) 是命题~\ref{v12b:crb} 的闭式。\(C_0\) 没有展开。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（i）这是干扰参数的光滑可逆变换。对 \(\gamma\) 作舒尔补，在干扰参数的可逆变换下不变。
+
+（ii）相位只经过 \((a,b)\) 进入 Fisher 矩阵。依赖相位的项都是 \(\sum u_k^{j}g_k^{2}\cos(2\omega u_k)\) 或正弦和，再乘 \(A\) 的一次式。引理~\ref{v12b:avg} 把这些和相对对角尺度控在 \(O(\gamma\tau)\)，常数与相位无关。平均化矩阵给出闭式。\(\gamma\tau\) 足够小且矩阵保持正定时，求逆是利普希茨的，边际下界的相对变化是 \(O(\gamma\tau)\)。把 \(K_j(x,c)\) 与舒尔补的条件数乘成一个显式 \(C_0\)，这一步没有做。对角上的振荡已经是一阶；纯非对角修正才是二阶。数值上领先的是一阶。
+\end{proof}
+
+\begin{remark}
+\label{v12b:phicheck}
+固定 \(x=2\)，十三个等距相位。\(\gamma\tau=0.04,0.02,0.01,0.005,0.002\) 时，精确下界的峰峰相对极差是 \(0.140,0.0827,0.0458,0.0168,0.00722\)。极差随 \(\gamma\tau\) 下降。固定 \(\gamma\tau=0.02\) 再把 \(N\) 从 \(50\) 加到 \(400\)，极差停在百分之几，并不消失。
+\end{remark}
+
+\subsection{等阻尼的交叉项与矩阵束}
+\label{v12b:multimode}
+
+模型是 \(y_k=\sum_{i=1}^{m}A_i e^{-\gamma_i u_k}\cos(\omega_i u_k+\varphi_i)+e_k\)。每个模态四个参数。Fisher 矩阵按模态分块为 \(M_{ij}\)。
+
+\begin{proposition}[等阻尼的交叉上界]
+\label{v12b:cross}
+设 \(\gamma_i=\gamma_j=\gamma\)，\(\theta=\abs{\omega_i-\omega_j}\tau\in(0,\pi]\)，并且 \(2\gamma\tau<2\theta/\pi\)。则
+\[
+\eta_{ij}
+:=\frac{\abs{M_{ij}}}{\sqrt{M_{ii}M_{jj}}}
+\le\frac{4\gamma\tau}{(2\theta/\pi-2\gamma\tau)(1-e^{-2x})}
+=\frac{2\pi\gamma}{\abs{\omega_i-\omega_j}(1-e^{-2x})}\,(1+O(\gamma\tau/\theta)).
+\]
+\end{proposition}
+
+\begin{proof}
+交叉项 \(\sum g_{ik}g_{jk}\cos\cos\) 展开后，差频是 \(\tfrac12\sum q^{k}e^{ik\theta}\)，和频用引理~\ref{v12b:avg} 的同一估计。差频的模长不超过 \(1/\abs{1-qe^{i\theta}}\)。\(\theta\in[0,\pi]\) 时 \(\abs{1-e^{i\theta}}=2\sin(\theta/2)\ge 2\theta/\pi\)，故 \(\abs{1-qe^{i\theta}}\ge 2\theta/\pi-2\gamma\tau\)。假设把这个下界保持为正。归一化分母 \(M_{ii}\) 的主项至少是 \((1-e^{-2x})/(4\gamma\tau)\)。合并得到第一式。小量 \(2\gamma\tau\) 相对 \(2\theta/\pi\) 展开，得到第二式。\(\sin u\ge 2u/\pi\) 在小间距上大约松一个 \(\pi/2\)。
+\end{proof}
+
+\begin{theorem}[舒尔补是二阶修正]
+\label{v12b:schur}
+记归一化后的 Fisher 矩阵为 \(\mathcal I\)。模态 \(i\) 的下界满足
+\[
+\bigl[\mathcal I^{-1}\bigr]_{ii}
+=\bigl(M_{ii}-M_{i,-i}M_{-i,-i}^{-1}M_{-i,i}\bigr)^{-1}.
+\]
+若 \(M_{-i,-i}\) 可逆且 \(\lVert M_{-i,-i}^{-1}\rVert\) 有界，则
+\[
+\frac{\operatorname{CRB}_{i}^{\mathrm{multi}}}{\operatorname{CRB}_{i}^{\mathrm{single}}}-1
+=O\Bigl(\sum_{j\neq i}\eta_{ij}^{2}\Bigr).
+\]
+不带下面特征值假设的一致界没有证明。它依赖间距与阻尼。
+\end{theorem}
+
+\begin{proof}
+这是分块求逆的舒尔公式。\(M_{i,-i}\) 归一化之后的量级是 \(\eta_{ij}\)，修正是 \(O(\eta^{2})\)。
+\end{proof}
+
+\begin{theorem}[舒尔补的显式界]
+\label{v12b:schurbound}
+设模态 \(i\) 的块是 \(X=M_{ii}\in\R^{4\times 4}\)，其余模态的块是 \(M_{-i}\)，交叉块是 \(B\)。记 \(\lambda_i=\lambda_{\min}(X)\)，\(\lambda_{-i}=\lambda_{\min}(M_{-i})\)，\(\beta=\lVert B\rVert_{2}\)，并设 \(\beta^{2}<\lambda_i\lambda_{-i}\)。令 \(Q=BM_{-i}^{-1}B^{\top}\)，\(q=\beta^{2}/\lambda_{-i}\)。则对 \(\gamma\) 所对应的对角元，
+\[
+0\le\bigl[(X-Q)^{-1}\bigr]_{\gamma\gamma}-\bigl[X^{-1}\bigr]_{\gamma\gamma}
+\le\frac{\beta^{2}}{\lambda_{-i}\,\lambda_i\,(\lambda_i-q)},
+\]
+并且
+\[
+\frac{\operatorname{CRB}^{\mathrm{multi}}_{\gamma}}{\operatorname{CRB}^{\mathrm{single}}_{\gamma}}-1
+\le\frac{X_{\gamma\gamma}\,\beta^{2}}{\lambda_i(\lambda_i\lambda_{-i}-\beta^{2})}.
+\]
+把各块的对角归一化之后，\(\beta^{2}\) 不超过诸 \(\eta_{ij}^{2}\) 之和的常数倍，右端与定理~\ref{v12b:schur} 的 \(O(\eta^{2})\) 同阶。这个常数仍要由命题~\ref{v12b:cross} 与具体配置给出。
+\end{theorem}
+
+\begin{proof}
+由舒尔公式，该模态的块逆是 \((X-Q)^{-1}\)。\(M\succ 0\) 给出 \(Q\succeq 0\)，并且 \(\lVert Q\rVert\le\beta^{2}/\lambda_{-i}=q\)。假设使 \(q<\lambda_i\)，故 \(X-Q\succeq(\lambda_i-q)I\succ 0\)。又 \(X-Q\preceq X\)。逆在正定矩阵上算子单调，
+\[
+(X-Q)^{-1}-X^{-1}=(X-Q)^{-1}QX^{-1}\succeq 0,
+\]
+故 \(\gamma\gamma\) 元非负。其绝对值不超过
+\[
+\lVert(X-Q)^{-1}\rVert\,\lVert Q\rVert\,\lVert X^{-1}\rVert
+\le\frac{q}{(\lambda_i-q)\lambda_i}
+=\frac{\beta^{2}}{\lambda_{-i}\,\lambda_i\,(\lambda_i-q)}.
+\]
+这是绝对界。对正定矩阵，舒尔补给出 \((X^{-1})_{\gamma\gamma}\ge 1/X_{\gamma\gamma}\)。绝对差除以这个下界，得到相对界。
+\end{proof}
+
+\begin{remark}
+\label{v12b:schurcheck}
+假设 \(\beta^{2}<\lambda_i\lambda_{-i}\) 是充分条件。等阻尼、间距不大时它可以失败，舒尔补仍然正定。\(N=200\)，\(\tau=1\)，\(\sigma=0.05\)，两只振幅都是 \(1\)。
+
+等阻尼 \(\gamma=0.02\)，频率 \(0.7\) 与 \(0.9\)：\(\lambda_i=2.417\times 10^{3}\)，\(\lambda_{-i}=2.446\times 10^{3}\)，\(\beta=3.840\times 10^{4}\)，假设不成立。相对差是 \(0.1108\)。频率改为 \(0.7\) 与 \(1.5\)：\(\beta=4.409\times 10^{3}\)，假设仍不成立，相对差是 \(0.01127\)。这两档与注~\ref{v12b:crossnum} 的膨胀 \(0.111\) 与 \(0.0113\) 相同。定理的右端在假设失败时不是上界。
+
+不等阻尼 \((A,\gamma,\omega,\varphi)=(1,0.02,0.7,0.3)\) 与 \((1,0.03,1.6,1.1)\)：\(\lambda_i=2.417\times 10^{3}\)，\(\lambda_{-i}=1.660\times 10^{3}\)，\(\beta=667.7\)，假设成立。单模下界是 \(3.197\times 10^{-7}\)，多模下界是 \(3.242\times 10^{-7}\)。绝对差 \(4.524\times 10^{-9}\) 不超过 \(5.171\times 10^{-5}\)。相对差 \(0.01415\) 不超过 \(318.7\)。不等式成立，并且很松。
+\end{remark}
+
+\begin{corollary}[膨胀不超过 \(\varepsilon\) 的一个充分条件]
+\label{v12b:sepsuff}
+若要求下界的膨胀不超过 \(\varepsilon\)，则需要 \(\eta_{ij}\lesssim\sqrt{\varepsilon}\)。在命题~\ref{v12b:cross} 的假设下，
+\[
+\abs{\omega_i-\omega_j}\ \gtrsim\ \frac{2\pi\gamma}{(1-e^{-2x})\sqrt{\varepsilon}}.
+\]
+弱阻尼 \(x\ll 1\) 时 \(1-e^{-2x}\approx 2x=2\gamma T\)，上式化为 \(\abs{\omega_i-\omega_j}\,T\gtrsim\pi/\sqrt{\varepsilon}\)。这是等阻尼下控制膨胀的充分条件。猜想~\ref{v12b:resolv} 仍是必要条件，没有被这条推论代替。无阻尼时精确交叉项的阶是 \(2/(\abs{\Delta\omega}T)\)，与上式同阶。
+\end{corollary}
+
+\begin{remark}
+\label{v12b:crossnum}
+参数 \(\gamma=0.02\)，\(\tau=1\)，\(N=200\)，\(x=4\)，\(\sigma=0.05\)，两只振幅都是 \(1\)。频率差 \(0.05\) 时 \(2\theta/\pi-2\gamma\tau=-0.0082\)，命题~\ref{v12b:cross} 的假设不成立，下界膨胀是 \(1.835\)。频率差 \(0.1,0.2,0.4,0.8\) 时分母为正，膨胀是 \(0.413,0.111,0.0330,0.0113\)。膨胀除以命题中那个上界的平方，得到 \(0.261,0.281,0.335,0.457\)。同一量级，不是不随间距变化的常数。带 \(u\) 权的 \(\omega\) 与 \(\gamma\) 交叉项没有完整展开。
+\end{remark}
+
+\begin{proposition}[矩阵束的一阶扰动]
+\label{v12b:pencil}
+设信号子空间降维后的束是 \(Y_1-zY_0\)。精确广义特征值是 \(z_j\)，右特征向量 \(v_j\)，左特征向量 \(w_j\)。扰动 \(Y_i\to Y_i+E_i\) 时，
+\[
+\delta z_j=\frac{w_j^{H}(E_1-z_j E_0)v_j}{w_j^{H}Y_0 v_j}+O(\lVert E\rVert^{2}).
+\]
+由 \(\gamma_j=-\operatorname{Re}\log z_j/\tau\)，
+\[
+\delta\gamma_j=-\frac1\tau\operatorname{Re}\Bigl(\frac{\delta z_j}{z_j}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+广义特征值 \(Av=\lambda Bv\) 的一阶公式是 \(\delta\lambda=w^{H}(\delta A-\lambda\delta B)v/(w^{H}Bv)\)。对数的导数是 \(\delta z/z\)。
+\end{proof}
+
+\(E_i\) 是噪声的线性函数，所以 \(\delta\gamma_j\) 的协方差是噪声协方差的二次型。这是最小二乘型估计的一阶协方差。复指数模型上，达到下界的判据是命题~\ref{v12b:eff}。lag-1 不满足它，命题~\ref{v12b:lag1}。全窗口左奇异向量在复振幅未知时渐近有效，定理~\ref{v12b:reff}。固定的小窗口不在该定理里。实信号的 rank-2 影响函数没有证明。
+
+\begin{remark}
+\label{v12b:pencilmc}
+两只模态 \((A,\gamma,\omega,\varphi)=(1,0.02,0.7,0.3)\) 与 \((1,0.03,1.6,1.1)\)，\(N=200\)，\(\tau=1\)，\(\sigma=0.05\)，重复 \(500\) 次。用长度 \(N/2\) 的 Hankel 矩阵的左奇异向量作平移束，保留四只极点。\(500\) 次都分出两只正频率。较小频率上 \(\gamma\) 的样本方差是 \(3.887\times 10^{-7}\)，样本均值是 \(0.02003\)。同一只模态的多模下界是 \(3.242\times 10^{-7}\)。方差与下界之比是 \(1.199\)。这组参数下矩阵束高于下界约两成。这不是达到下界的证明。
+\end{remark}
+
+下面的模型是复指数 \(y_k=c z^{k}+e_k\)，\(z=e^{(-\gamma+i\omega)\tau}\)，\(c>0\)，\(e_k\) 独立且服从圆对称复正态，\(\mathbb E\abs{e_k}^{2}=\sigma^{2}\)。它没有实信号的镜像模态。
+
+\begin{proposition}[影响函数的效率判据]
+\label{v12b:eff}
+记 \(d_{lk}=\partial_l\mu_k\)，得分与 Fisher 矩阵为
+\[
+s_l=\frac2{\sigma^{2}}\operatorname{Re}\sum_k\overline{d_{lk}}\,e_k,
+\qquad
+I_{jl}=\frac2{\sigma^{2}}\operatorname{Re}\sum_k\overline{d_{jk}}\,d_{lk}.
+\]
+一阶展开写成 \(\delta\hat\theta_j=\operatorname{Re}\sum_k\beta_{jk}e_k\)。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 若 \(\operatorname{Re}\sum_k\beta_{jk}d_{lk}=\delta_{jl}+o(1)\)，则 \(\operatorname{Cov}(\delta\hat\theta)\succeq I^{-1}\)。
+\item 等号在 \(o(1)\) 的意义下成立，当且仅当
+\[
+\beta_{jk}=\frac2{\sigma^{2}}\sum_l(I^{-1})_{jl}\,\overline{d_{lk}}
+\]
+对一切 \(k\) 成立。
+\end{enumerate}
+对角上的方差比小于 \(1\)，说明一阶无偏条件不成立，或实现有误。
+\end{proposition}
+
+\begin{proof}
+对 \(X=\operatorname{Re}\sum\beta_ke_k\) 与 \(Y=\operatorname{Re}\sum\gamma_ke_k\)，圆对称给出 \(\mathbb E[XY]=\frac{\sigma^{2}}2\operatorname{Re}\sum_k\beta_k\overline{\gamma_k}\)。取 \(\gamma_k=\frac2{\sigma^{2}}\overline{d_{lk}}\)，得 \(\mathbb E[\delta\hat\theta_j s_l]=\operatorname{Re}\sum_k\beta_{jk}d_{lk}\)。条件（i）就是 \(\mathbb E[\delta\hat\theta\, s^{\mathsf T}]\) 等于单位矩阵。于是 \(\mathbb E[\delta\hat\theta\,(I^{-1}s)^{\mathsf T}]=I^{-1}\)，并且 \(\operatorname{Cov}(I^{-1}s)=I^{-1}\)。因此
+\[
+\operatorname{Cov}(\delta\hat\theta-I^{-1}s)
+=\operatorname{Cov}(\delta\hat\theta)-I^{-1}\succeq 0.
+\]
+等号成立当且仅当 \(\delta\hat\theta=I^{-1}s\) 几乎处处成立。实部与虚部独立，实线性形式唯一确定系数，故得（ii）。
+\end{proof}
+
+\begin{proposition}[lag-1 达不到下界]
+\label{v12b:lag1}
+令 \(q=\abs{z}^{2}\)，\(S_0=\sum_{k=0}^{N-2}q^{k}\)，\(\hat z=\sum_{k=0}^{N-2}y_{k+1}\overline{y_k}/\sum_{k=0}^{N-2}\abs{y_k}^{2}\)。一阶项是
+\[
+\delta z=\frac{c}{c^{2}S_0}\sum_{k=0}^{N-2}\overline{z}^{k}(e_{k+1}-z e_k).
+\]
+系数模长的平方和是 \(S=1+q^{N-1}\)。当 \(N(1-q)\gg 1\) 时 \(S\to 1\)，\(S_0\to 1/(1-q)\)，
+\[
+\operatorname{Var}(\hat\gamma)=\frac{\sigma^{2}(1-q)^{2}}{2\tau^{2}c^{2}q}\,(1+o(1)),
+\qquad
+\operatorname{CRB}(\gamma)=\frac{\sigma^{2}(1-q)^{3}}{2\tau^{2}c^{2}q}.
+\]
+两者之比为 \(1/(1-q)\)。这里的下界是 \(c\) 与相位都未知时的边际下界。
+
+\(\gamma=0\) 不在这个范围内。此时 \(S=2\)，
+\[
+\operatorname{Var}(\hat\omega)=\frac{\sigma^{2}}{c^{2}\tau^{2}(N-1)^{2}},
+\qquad
+\operatorname{CRB}(\omega)=\frac{6\sigma^{2}}{c^{2}\tau^{2}N(N^{2}-1)},
+\]
+比值是 \(N(N^{2}-1)/(6(N-1)^{2})\)，渐近为 \(N/6\)。它来自 \(S=2\)，不是 \(S\to 1\)。
+\end{proposition}
+
+\begin{proof}
+记 \(s_k=cz^{k}\)。分子与分母里 \(\overline{e_k}\) 的一阶项是 \(s_{k+1}\overline{e_k}-z s_k\overline{e_k}\)。由 \(s_{k+1}=zs_k\)，这项为零。剩下的是上式。它只含 \(e\)，故 \(\mathbb E[\delta z^{2}]=0\)。
+
+\(e_m\) 的系数，在除掉 \(c/(c^{2}S_0)\) 之后：内部 \(1\le m\le N-2\) 是 \((1-q)\overline{z}^{m-1}\)，模方 \((1-q)^{2}q^{m-1}\)；\(m=0\) 是 \(-z\)，模方 \(q\)；\(m=N-1\) 是 \(\overline{z}^{N-2}\)，模方 \(q^{N-2}\)。求和
+\[
+q+(1-q)(1-q^{N-2})+q^{N-2}=1+q^{N-1}.
+\]
+\(\delta\gamma=-\operatorname{Re}(\delta z/z)/\tau\)。圆对称把实部的方差取成总方差的一半，
+\[
+\operatorname{Var}(\hat\gamma)=\frac{\sigma^{2}}{2}\cdot\frac{S}{\tau^{2}qc^{2}S_0^{2}}.
+\]
+\(N(1-q)\gg 1\) 时 \(q^{N}\to 0\)，代入 \(S\to 1\) 与 \(S_0\to 1/(1-q)\) 得第一式。
+
+Fisher 矩阵里，\(\sum_{k\ge 0}k^{2}q^{k}=q(1+q)/(1-q)^{3}\)，\(\sum k q^{k}=q/(1-q)^{2}\)。振幅与 \(\gamma\) 的交叉把 \(1+q\) 消掉，舒尔补是 \((2/\sigma^{2})\tau^{2}c^{2}q/(1-q)^{3}\)。相位与 \(\omega\) 的交叉是纯虚数。边际下界就是这个补的倒数。比值是 \(1/(1-q)\)。
+
+得分权重的模长按 \(k q^{k/2}\) 增长。lag-1 的内部权重模长按 \(q^{m/2}(1-q)\) 变化，二者不成比例。命题~\ref{v12b:eff}（ii）排除有效性。
+
+\(\gamma=0\) 时内部系数消失，只剩两个边界，\(S=2\)，\(S_0=N-1\)。\(\omega\) 的有限和 \(\sum_{k<N}k^{2}=N(N-1)(2N-1)/6\) 再对振幅与相位作舒尔补，得到所写的下界。
+\end{proof}
+
+\begin{remark}
+\label{v12b:effnum}
+\(\gamma=0.05\)，\(\tau=1\)，\(c=1\)，\(N=200\)，\(q=0.904837\)，\(1/(1-q)=10.508\)。一阶方差与有限 \(N\) 的 Fisher 下界之比是 \(10.508\)。\(\sigma=0.01\)、\(800\) 次的样本比是 \(10.94\)。\(\gamma=0\)、\(N=60\) 时，一阶比是 \(10.339\)，\(N/6=10\)。同一次样本比是 \(11.0\)。
+
+对 \(H=ab^{\mathsf T}\)、\(b_j=z^{j}\)，右奇异向量经 \(V^{H}\) 的第一行已经与 \((z^{j})\) 成比例，不再取共轭。无噪声、\(\omega=0.7\) 时，不取共轭得到 \(0.7\)，取共轭得到 \(-0.7\)。\(\gamma\) 的方差不受这一共轭影响。
+
+命题~\ref{v12b:eff}（ii）的残差 \(\rho\)，在 \(\gamma=0.05\)、\(L=N/2\)、\(\sigma=0.01\) 下：lag-1 于 \(N=40,80\) 是 \(2.574,3.048\)。全窗口于 \(N=40,80,120,160\) 是 \(0.413,0.222,0.0928,0.0354\)。后一列在下降。样本方差与下界之比在这四个 \(N\) 上是 \(1.115,1.017,0.934,1.036\)。\(\rho\) 没有写成趋于零的定理。实信号两模态的那一次 Monte Carlo 仍是注~\ref{v12b:pencilmc}，不在这个复模型里。这列残差用的是右奇异向量。右奇异向量与左奇异向量是对 \(H\) 与 \(H^{\mathsf T}\) 做同一运算，窗口 \(L\) 与 \(M\) 互换。下面的定理写左奇异向量。
+\end{remark}
+
+设 \(c\in\C\setminus\{0\}\)，\(q=\abs{z}^{2}\)，\(g=(1-q)/q\)。Hankel 矩阵 \(H\in\C^{M\times L}\)，\(H_{ij}=y_{i+j}\)，\(M=N-L+1\)。设 \(2L\le N\)，\(M\ge 3\)。\(S_L=\sum_{j<L}q^{j}\)，\(S_{M-1}=\sum_{i<M-1}q^{i}\)。估计量取 \(H\) 的第一左奇异向量 \(\hat u\)，
+\[
+\hat z=\frac{\hat u_0^{H}\hat u_1}{\hat u_0^{H}\hat u_0},
+\qquad
+\hat\gamma=-\frac{\log\abs{\hat z}}{\tau},
+\qquad
+\hat\omega=\frac{\arg\hat z}{\tau}.
+\]
+\(\hat u_0\)、\(\hat u_1\) 分别去掉末尾和首位。
+
+\begin{proposition}[左奇异向量的一阶影响函数]
+\label{v12b:linfl}
+记 \(c=\abs{c}\,e^{i\varphi}\)。则
+\[
+\delta\hat z=\frac{e^{-i\varphi}}{\abs{c}\,S_L\,S_{M-1}}\sum_{k=0}^{N-1}\kappa_k e_k+O(\sigma^{2}),
+\]
+其中
+\[
+\kappa_k=\sum_{\substack{m+j=k\\0\le m\le M-1,\ 0\le j\le L-1}}c_m\overline{z}^{\,j},
+\]
+\(c_0=-z\)，\(c_m=(1-q)\overline{z}^{\,m-1}\)（\(1\le m\le M-2\)），\(c_{M-1}=\overline{z}^{\,M-2}\)。相位因子在 \(\abs{\kappa_k}\) 里消失，方差只依赖 \(\abs{c}\)。
+\end{proposition}
+
+\begin{proof}
+无噪声时 \(H_0=c\,a\,b^{\mathsf T}\)，\(a_i=z^{i}\)，\(b_j=z^{j}\)。左奇异向量是 \(e^{i\varphi}a/\alpha\)，\(\alpha=\lVert a\rVert\)；右奇异向量是 \(\overline{b}/\beta\)，\(\beta=\lVert b\rVert\)；奇异值是 \(\abs{c}\,\alpha\beta\)。于是 \(\alpha^{2}=\sum_{i<M}q^{i}\)，\(\beta^{2}=S_L\)。
+
+其他奇异值为零。一阶扰动投影到左奇异向量的正交补上，
+\[
+\delta u=P^{\perp}E\hat w/\sigma_1,\qquad P^{\perp}=I-\hat u\hat u^{H}.
+\]
+记 \(A_0\)、\(A_1\) 为去掉末、首分量后的向量，则 \(A_1=zA_0\)。估计量对尺度不变，
+\[
+\delta\hat z=\frac{A_0^{H}(\delta_1-z\delta_0)}{\lVert A_0\rVert^{2}}.
+\]
+投影项在 \(\delta_{i+1}-z\delta_i\) 中相消，因为相邻分量仍差一个因子 \(z\)。记 \(s_i=\sum_j e_{i+j}\overline{z}^{\,j}\)，\(r=E\hat w/\sigma_1\)，则
+\[
+\delta\hat z=\frac{e^{-i\varphi}}{\abs{c}\,S_L\,S_{M-1}}\sum_{i=0}^{M-2}\overline{z}^{\,i}(s_{i+1}-zs_i).
+\]
+这里用了 \(\lVert A_0\rVert^{2}=S_{M-1}/\alpha^{2}\) 和 \(\sigma_1=\abs{c}\,\alpha\beta\)。\(e^{-i\varphi}\) 来自 \(A_0^{H}\)，不来自差分。
+
+\(s_m\) 的系数：\(1\le m\le M-2\) 时是 \((1-q)\overline{z}^{\,m-1}\)，\(m=0\) 时是 \(-z\)，\(m=M-1\) 时是 \(\overline{z}^{\,M-2}\)。按 \(m+j=k\) 收集即得 \(\kappa_k\)。
+\end{proof}
+
+\begin{proposition}[系数模方]
+\label{v12b:kappa}
+\[
+\abs{\kappa_k}^{2}=q^{k+1}Q_k^{2},\qquad Q_k=\sum_{m\in I_k}D_m,
+\]
+\(I_k=\{m:\max(0,k-L+1)\le m\le\min(M-1,k)\}\)，\(D_0=-1\)，\(D_m=g\)（\(1\le m\le M-2\)），\(D_{M-1}=1/q\)。在 \(2L\le N\) 时
+\[
+Q_k=\begin{cases}
+kg-1,&0\le k\le L-1,\\
+Lg,&L\le k\le M-2,\\
+(N-k)g+1,&M-1\le k\le N-1.
+\end{cases}
+\]
+中间一段在 \(M=L+1\) 时为空。于是
+\[
+K_L=\sum_k\abs{\kappa_k}^{2}
+\]
+是这三段的有限和。\(L\to\infty\) 且没有右端时，\(Q_k=kg-1\)，
+\[
+\sum_{k=0}^{\infty}q^{k+1}(kg-1)^{2}=\frac1{1-q}.
+\]
+\end{proposition}
+
+\begin{proof}
+\(\kappa_k=\overline{z}^{\,k}\sum_m c_m z^{m}q^{-m}\)。内部项等于 \(zg\)，\(m=0\) 给出 \(D_0=-1\)，\(m=M-1\) 给出 \(D_{M-1}=1/q\)。故 \(\kappa_k=\overline{z}^{\,k}zQ_k\)，模方是 \(q^{k+1}Q_k^{2}\)。分段是窗口 \(I_k\) 与两端的交。无穷和用
+\[
+\sum q^{k+1}=\frac{q}{1-q},\quad
+\sum kq^{k+1}=\frac{q^{2}}{(1-q)^{2}},\quad
+\sum k^{2}q^{k+1}=\frac{q^{2}(1+q)}{(1-q)^{3}},
+\]
+再代入 \(g=(1-q)/q\)。
+\end{proof}
+
+\begin{theorem}[复振幅未知时的渐近有效性]
+\label{v12b:reff}
+复振幅的实部和虚部都是多余参数时，
+\[
+g_{\gamma}^{\perp}=-c\tau(k-\bar m)z^{k},\qquad
+g_{\omega}^{\perp}=ic\tau(k-\bar m)z^{k},
+\]
+\(\bar m=\sum kq^{k}/\sum q^{k}\)。二者的实内积为零，模长相等，故
+\[
+\operatorname{CRB}_N(\gamma)=\operatorname{CRB}_N(\omega)=\frac{\sigma^{2}}{2\abs{c}^{2}\tau^{2}V_N},
+\qquad
+V_N=\sum_{k<N}(k-\bar m)^{2}q^{k}.
+\]
+\(N\to\infty\) 时 \(V_N\to q/(1-q)^{3}\)。圆对称给出 \(\mathbb E[(\delta\hat z/z)^{2}]=0\)，因此
+\[
+\operatorname{Var}(\hat\gamma)=\operatorname{Var}(\hat\omega)
+=\frac{\sigma^{2}K_L}{2q\tau^{2}\abs{c}^{2}S_L^{2}S_{M-1}^{2}}.
+\]
+一阶意义下
+\[
+R_N=\frac{\operatorname{Var}(\hat\gamma)}{\operatorname{CRB}_N(\gamma)}
+=\frac{K_L V_N}{q\,S_L^{2}S_{M-1}^{2}}.
+\]
+\(N,L,N-L\to\infty\) 且 \(\gamma\tau\) 固定、\(q<1\) 时，\(R_N\to 1\)。\(\omega\) 的比值相同。相位已知、只去掉实振幅时的下界不用于这个比值。命题~\ref{v12b:crb} 是实信号的四参数模型，那里 \(\gamma\) 与 \(\omega\) 只是渐近相等。
+\end{theorem}
+
+\begin{proof}
+复切空间是 \(\C\cdot(z^{k})\)。去掉这个方向之后，\(\gamma\) 与 \(\omega\) 的导数差一个因子 \(i\)。Fisher 信息是 \((2/\sigma^{2})\) 乘投影后的模方，倒数就是所写的下界。无穷窗口的 \(\bar m=q/(1-q)\)，方差和是 \(q/(1-q)^{3}\)。
+
+\(\delta\hat\gamma=-\operatorname{Re}(\delta\hat z/z)/\tau\)，\(\delta\hat\omega=\operatorname{Im}(\delta\hat z/z)/\tau\)。圆对称把实部和虚部各取总方差的一半。\(K_L\to 1/(1-q)\)：头段收到命题~\ref{v12b:kappa} 的无穷和，\(k\ge L\) 的尾是 \(L^{2}q^{L}\) 这一级，在 \(q<1\) 时随 \(L\) 指数衰减。\(S_L\) 与 \(S_{M-1}\) 的尾是 \(q^{L}\) 与 \(q^{M-1}\)，\(V_N\) 的尾是 \(N^{2}q^{N}\) 这一级。代入极限得 \(R_N\to 1\)。\(L\) 固定时头段的 \(Q_k\) 不进入那个无穷和，定理不适用。
+\end{proof}
+
+\begin{remark}
+\label{v12b:refcheck}
+分段 \(Q_k\) 与直接求和，在 \(N=40,L=12\)、\(N=80,L=30\)、\(N=21,L=10\) 上的最大差不超过 \(1.7\times 10^{-15}\)。\(q=0.5\) 与 \(q=0.9\) 时，前 \(400\) 项等于 \(1/(1-q)\)，分别是 \(2\) 与 \(10\)。\(N=800\)、\(L=400\)、\(\gamma=0.02\)、\(\omega=0.7\) 时 \(R_N=1.00000045\)。同一参数、\(N=80\)、\(L=2\) 时 \(R_N=7.790\)。有限差分在 \(N=30\)、\(L=10\) 上，\(c=0.5\) 的最大差是 \(2.4\times 10^{-10}\)，\(c=0.3e^{i0.8}\) 是 \(2.9\times 10^{-10}\)。去掉 \(e^{-i\varphi}\) 之后，\(k=3\) 的差是 \(0.024\)。同一组 \(N=800\)、\(L=400\)，\(c=0.5\)，\(\sigma=0.05\)，种子 \(1\)，\(2000\) 次：\(\gamma\) 的样本方差与下界之比是 \(1.060\)，\(\omega\) 是 \(1.007\)，样本均值是 \(0.02006\) 与 \(0.69999\)。\(\sigma/\abs{c}=0.1\)，一阶式不吸收 \(O(\sigma^{2})\)。
+\end{remark}
+
+\begin{remark}[实信号的镜像]
+\label{v12b:mirror}
+实信号 \(y_k=A\rho^{k}\cos(\omega\tau k+\varphi)+e_k\)，\(\rho=e^{-\gamma\tau}\)，写成 \(c z^{k}+\overline{c}\,\overline{z}^{\,k}\)，\(c=A e^{i\varphi}/2\)。无噪声 Hankel 的秩是 \(2\)。命题~\ref{v12b:linfl} 的 rank-1 估计量不能直接用。实噪声还有 \(\mathbb E[e_k^{2}]=\sigma^{2}\)，圆对称不再成立。
+
+rank-2 的 Gram 交叉是 \(G_{12}(L)=\sum_{j<L}\overline{z}^{\,2j}\)。对角项在 \(L(1-q)\gg 1\) 时约为 \(1/(1-q)\)。交叉与对角之比的量级是
+\[
+\eta=\frac{2(1-q)}{\abs{1-z^{2}}},\qquad
+\abs{1-z^{2}}^{2}=1-2q\cos 2\omega\tau+q^{2}.
+\]
+\(\gamma\tau\) 小时 \(\eta\approx 2\gamma\tau/\abs{\sin\omega\tau}\)。它不随 \(N\) 指数消失。\(N\) 大并不能单独去掉镜像。\(\omega\tau\) 靠近 \(0\) 或 \(\pi\) 时 \(\eta\) 变大。
+
+把命题~\ref{v12b:linfl} 的系数配上实噪声的二阶矩，\(\mathbb E[(\delta\hat z/z)^{2}]/\mathbb E\abs{\delta\hat z/z}^{2}\) 在 \(q\to 1\) 且 \(\omega\tau\) 离开 \(0,\pi\) 时，实部约为 \((1-q)/2\)，即 \(O(\gamma\tau)\)。这只说明 rank-1 线性化里 \(\gamma\) 与 \(\omega\) 不再对称。实信号用的是 rank-2 估计量。它的显式影响函数、实噪声 Fisher，以及未加权最小二乘是否有效，都没有证明。注~\ref{v12b:pencilmc} 的比 \(1.199\) 仍是那一次实信号样本，不从 \(\eta\) 推出来。另一次缩小的核对：\(N=240\)，\(L=80\)，\(\sigma=0.015\)，种子 \(0\)，\(400\) 次，\(\omega\tau=0.30,0.70,1.20,1.50\) 时 \(\eta=0.135,0.062,0.043,0.040\)，\(\gamma\) 的样本方差与数值下界之比是 \(0.950,1.134,1.012,1.078\)。样本方差比的标准误约为 \(\sqrt{2/400}\approx 0.071\)。这四次没有随 \(\eta\) 增大。它不证明未加权最小二乘有效，也不把偏离归于镜像。用户所写的 \(N=800\)、\(L=400\)、\(2000\) 次没有跑。
+\end{remark}
+
+\subsection{小结}
+\label{v12b:noisesum}
+
+命题~\ref{v12b:hankel} 是严格的：Hankel 条件数被节点结构、有效幅值比与窗口形状三部分控制。命题~\ref{v12b:dampamp} 说明阻尼越大，幅值比越差，有效窗口越短。命题~\ref{v12b:crb} 给出单模四个参数联合估计时 \(\gamma\) 与 \(\omega\) 的 Cramér–Rao 下界，二者渐近相等；长窗口的标准差下界是 \(4(\sigma/A)\gamma^{3/2}\sqrt{\tau}\)。时间长度与方差之积的极小点唯一，定理~\ref{v12b:xstar}，数值是 \(x=2.01748\)。引理~\ref{v12b:avg} 给出 \(j=0\) 的显式常数。命题~\ref{v12b:phi} 说明重参数化不改变 \(\gamma\) 的下界，相对差距是 \(O(\gamma\tau)\)，常数没有展开。命题~\ref{v12b:cross}、定理~\ref{v12b:schur} 与定理~\ref{v12b:schurbound} 写下等阻尼的交叉上界、二阶修正和显式的舒尔界。命题~\ref{v12b:pencil} 是矩阵束的一阶扰动。命题~\ref{v12b:eff} 是复指数模型上的效率判据。命题~\ref{v12b:lag1} 说明 lag-1 的方差比趋于 \(1/(1-q)\)，\(\gamma=0\) 时渐近为 \(N/6\)。全窗口左奇异向量的方差比趋于 \(1\)，定理~\ref{v12b:reff}。固定的小窗口和实信号的 rank-2 不在这条定理里，注~\ref{v12b:mirror}。注~\ref{v12b:effnum} 的残差是右奇异向量的数值诊断。猜想~\ref{v12b:resolv} 写下两条阻尼模式在窗口内可分辨的必要条件，尚未证明。不带特征值假设的交叉块逆的一致界、实信号 rank-2 的显式影响函数，以及多模辨识的完整误差分析，本稿没有证明。\(L\) 的选择（常用 \(L\approx N/2\)）在本稿中只是经验做法，没有证明它最优。
+
+\section{补篇二的边界}
+\label{v12b:scope}
+
+已经证明的是：命题~\ref{v12b:ops}、命题~\ref{v12b:tick}、定理~\ref{v12b:hom}、定理~\ref{v12b:forced}、定理~\ref{v12b:full}、推论~\ref{v12b:osc}、命题~\ref{v12b:residue}，以及引理~\ref{v12b:laurent}、推论~\ref{v12b:resmult}、定理~\ref{v12b:ivpmult}、定理~\ref{v12b:super}、定理~\ref{v12b:duhamel}、命题~\ref{v12b:hankel}、命题~\ref{v12b:dampamp}、命题~\ref{v12b:crb}、引理~\ref{v12b:avg}（a）、命题~\ref{v12b:phi}（i）、命题~\ref{v12b:cross}、定理~\ref{v12b:schur} 的舒尔公式、定理~\ref{v12b:schurbound}、推论~\ref{v12b:sepsuff}、命题~\ref{v12b:pencil}、命题~\ref{v12b:eff}、命题~\ref{v12b:lag1}、命题~\ref{v12b:linfl}、命题~\ref{v12b:kappa}、定理~\ref{v12b:reff}、引理~\ref{v12b:phisand}、引理~\ref{v12b:philarge}、引理~\ref{v12b:phismall} 与定理~\ref{v12b:xstar}。
+
+球面波的次数与实根分类写在定理~\ref{v12:sphdeg} 与定理~\ref{v12:sphclass}。多模阻尼的分辨极限写在猜想~\ref{v12b:resolv}，尚未证明。仍然没有覆盖的是：变系数方程不在清单的范围内；多模 Prony 辨识的完整误差分析，只给了单模的 Cramér–Rao 下界与 Hankel 条件数上界。注~\ref{v12b:exres} 的数值核对尚未做，要与 \(t\cos 2t\) 强迫的高精度数值积分对照。命题~\ref{v12b:crb} 的 Monte Carlo 写在注~\ref{v12b:wincheck}。\(x/F(x)\) 的唯一极小点是定理~\ref{v12b:xstar}。引理~\ref{v12b:avg}（b）的分母仍是小步长近似，\(C_0\) 没有展开。不带 \(\beta^{2}<\lambda_i\lambda_{-i}\) 的一致界、实信号 rank-2 的显式影响函数、实噪声下的 Fisher，以及未加权最小二乘在实信号上是否有效，仍未证明。镜像的量级写在注~\ref{v12b:mirror}，不是定理。自由系数的一致下界是命题~\ref{v12:freelinf}。
+
+\part{补篇三：统一的范围}
+\label{v12c:part}
+
+同一套清单语言可以写下这四类对象。这只说明记号可用。表达成立，是指对象与清单之间有映射，映射与时间平移交换，或者误差已经写明。求解成立，是指未知量由这份清单上的运算读出，并且读出的范围已经证明。本篇把已经划定的三块范围写成定理。没有划定的留在第~\ref{v12c:open} 节。约束残差和右端的广义力可以写在清单旁边。它们目前不进入定理~\ref{v12c:mult} 的乘子代数，因此还不是同一次求解。
+
+\section{有限频率上的乘子}
+\label{v12c:multsec}
+
+\begin{theorem}[平移等变的乘子]
+\label{v12c:mult}
+设 \(\omega_1,\ldots,\omega_K\in\R\) 互异，\(e_k(t)=e^{i\omega_k t}\)，\(V_S=\operatorname{span}_{\C}\{e_1,\ldots,e_K\}\)。线性映射 \(M:V_S\to V_S\) 与全体时间平移 \((T_sf)(t)=f(t+s)\) 交换，当且仅当存在 \(h_k\in\C\) 使 \(Me_k=h_ke_k\)。
+\end{theorem}
+
+\begin{proof}
+若 \(Me_k=h_ke_k\)，则 \(T_sMe_k=h_ke^{i\omega_k s}e_k=MT_se_k\)。\(\{e_k\}\) 张成 \(V_S\)。
+
+反过来，\(MT_se_k=T_sMe_k\) 给出 \(T_s(Me_k)=e^{i\omega_k s}(Me_k)\)。记 \(Me_k=\sum_j a_je_j\)。则对一切 \(s\)，
+\[
+\sum_j a_j\bigl(e^{i\omega_j s}-e^{i\omega_k s}\bigr)e_j=0.
+\]
+\(\{e_j\}\) 线性无关，故 \(j\neq k\) 时 \(a_j(e^{i(\omega_j-\omega_k)s}-1)=0\)。取 \(s=\pi/|\omega_j-\omega_k|\)，指数差为 \(-1\)，故 \(a_j=0\)。
+\end{proof}
+
+\begin{corollary}
+\label{v12c:multalg}
+这种映射的复合是各频率上的乘积，恒等对应 \(h_k=1\)，可逆当且仅当每个 \(h_k\neq 0\)。若 \(-\omega\) 也在频率集中，实值信号还要求该频率上的乘子是 \(h(\omega)\) 的共轭。
+\end{corollary}
+
+\begin{proof}
+特征向量的复合按特征值相乘。实值信号的系数满足 \(c(-\omega)=\overline{c(\omega)}\)，乘子必须保持这一关系。
+\end{proof}
+
+\begin{remark}
+\label{v12c:multrem}
+\end{remark}
+
+\section{一个观测量的有限维不变子空间}
+\label{v12c:koopsec}
+
+设 \(X\subset\R^d\) 为开集，\(F\in C^{\infty}(X;\R^d)\)，\(\Phi^t\) 是 \(F\) 的局部流。观测量 \(g\in C^{\infty}(X;\C)\)。Koopman 算子是 \(K^tg=g\circ\Phi^t\)，Lie 导数是 \(Lg=\nabla g\cdot F\)。记
+\[
+V_g=\operatorname{span}\{K^tg:t\in\R\},\qquad
+W_g=\operatorname{span}\{L^jg:j\ge 0\},
+\]
+张成式里只取轨道仍在 \(X\) 内的那些 \(t\)。
+
+\begin{lemma}
+\label{v12c:eval}
+设 \(V\subset C^{\infty}(X;\C)\) 为有限维，维数 \(m\)，基为 \(\{\varphi_i\}\)。则存在 \(x_1,\ldots,x_m\in X\)，使矩阵 \((\varphi_i(x_j))\) 可逆。
+\end{lemma}
+
+\begin{proof}
+求值泛函在 \(V\) 上张成 \(V^*\)。否则有非零 \(v\in V\) 在 \(X\) 上处处为零，与 \(V\) 由函数组成矛盾。从中取 \(m\) 个线性无关的求值，对应的点使矩阵可逆。
+\end{proof}
+
+\begin{lemma}
+\label{v12c:inv}
+设 \(V\) 有限维，并且对使轨道留在 \(X\) 内的 \(K^t\) 不变。则 \(LV\subset V\)。
+\end{lemma}
+
+\begin{proof}
+取引理~\ref{v12c:eval} 的点 \(x_j\) 与基 \(\{\varphi_i\}\)。对 \(v\in V\)，\(K^tv\) 仍在 \(V\) 中，其在这组点上的值唯一决定系数 \(b(t)\)。\(b\) 光滑，故 \(\frac{\dd}{\dd t}K^tv\) 仍在 \(V\) 中。\(t=0\) 时这是 \(Lv\)。
+\end{proof}
+
+\begin{theorem}[有限维不变子空间]
+\label{v12c:koop}
+下列三条等价。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(\dim V_g<\infty\)。
+\item \(\dim W_g<\infty\)。
+\item 存在最小的 \(m\ge 1\) 与常数 \(a_0,\ldots,a_{m-1}\)，使 \(L^mg=\sum_{j=0}^{m-1}a_jL^jg\) 在 \(X\) 上成立。
+\end{enumerate}
+若它们成立，记 \(p(s)=s^m-\sum_{j=0}^{m-1}a_js^j\)，根为 \(\lambda_k\)，重数为 \(\mu_k\)。在 \(\Phi^tx\) 仍位于 \(X\) 的时间区间上，
+\[
+g(\Phi^tx)=\sum_k\sum_{l=0}^{\mu_k-1}c_{k,l}(x)\,t^le^{\lambda_kt}.
+\]
+系数 \(c_{k,l}(x)\) 是 \((g,Lg,\ldots,L^{m-1}g)(x)\) 的线性组合，组合系数不依赖 \(x\)。频率与重数不依赖 \(x\)。\(m=\dim V_g=\dim W_g\) 是这一恒等式对一切 \(x\) 同时成立时的最少项数。单个 \(x\) 上可以有一些系数为零。
+\end{theorem}
+
+\begin{proof}
+由 \(\frac{\dd}{\dd t}h(\Phi^tx)=(Lh)(\Phi^tx)\) 得到 \(K^t\) 与 \(L\) 在光滑函数上交换。
+
+(i) 推出 (ii)。\(V_g\) 对 \(K^t\) 不变。引理~\ref{v12c:inv} 给出 \(LV_g\subset V_g\)，故 \(W_g\subset V_g\)。
+
+(ii) 推出 (iii)。取最小的 \(m\) 使 \(g,\ldots,L^mg\) 线性相关。前 \(m\) 个由极小性无关，故 \(L^mg\) 落在它们的张成里。这是 \(X\) 上的函数等式。更高次的 Lie 导数仍留在这个 \(m\) 维空间里，所以 \(\dim W_g=m\)。
+
+(iii) 推出表示。令 \(v=(g,Lg,\ldots,L^{m-1}g)^{\mathsf T}\)，\(u(t)=v(\Phi^tx)\)。由 (iii)，
+\[
+\dot u=Bu,\qquad
+B=\begin{pmatrix}
+0&1&&\\
+&\ddots&\ddots&\\
+&&0&1\\
+a_0&\cdots&\cdots&a_{m-1}
+\end{pmatrix},
+\]
+在轨道留在 \(X\) 内时成立，并且 \(u(0)=v(x)\)。故 \(u(t)=e^{tB}v(x)\)。\(B\) 的特征多项式是 \(p\)。Jordan 分解把 \(e^{tB}\) 的元素写成 \(t^le^{\lambda_kt}\)。第一分量就是 \(g(\Phi^tx)\)。\(B\) 只依赖 \(a_j\)。
+
+(iii) 推出 (i)。上式把 \(K^tg\) 写成 \(L^jg\) 的线性组合，故 \(V_g\subset W_g\)，维数有限。再由 (i) 推出 (ii) 的论证，\(W_g\subset V_g\)。二者相等，维数是最小的 \(m\)。若某个更大的 \(m\) 也满足线性关系，多出来的 \(t^l\) 系数在一切 \(x\) 上为零，维数仍是最小次数。
+\end{proof}
+
+\begin{corollary}
+\label{v12c:diag}
+若 \(p\) 的根都是单根，则存在 \(\varphi_k\in W_g\) 使 \(L\varphi_k=\lambda_k\varphi_k\)，并且
+\[
+g=\sum_k\varphi_k,\qquad
+g(\Phi^tx)=\sum_k e^{\lambda_kt}\varphi_k(x).
+\]
+\end{corollary}
+
+\begin{proof}
+\(B=S\operatorname{diag}(\lambda_k)S^{-1}\)。\(S^{-1}v\) 的各分量是 \(W_g\) 中的函数，并且是 \(L\) 的特征函数。第一分量在 \(t=0\) 的分解给出 \(g=\sum_k\varphi_k\)。
+\end{proof}
+
+\begin{remark}
+\label{v12c:koopnum}
+常系数线性方程的重根已经由命题~\ref{prop:ode} 写成 \(t^je^{\sigma t}\) 乘上一对钟。本定理把同一形状推广到满足常系数关系的非线性向量场。关系是否成立，定理不回答。
+
+数值核对。\(\dot x=-x\)、\(\dot y=-2y+x^2\)、\(g=y\) 时，\(y(t)=e^{-2t}(y_0+tx_0^2)\)。\(\dot y=-3y+x^2\) 时，\(y(t)=e^{-3t}(y_0-x_0^2)+e^{-2t}x_0^2\)。初值 \((1.25,-0.4)\)、\(t\in[0,3]\)，与数值解的最大偏差是 \(8.8\times 10^{-11}\) 与 \(1.5\times 10^{-10}\)。后一式在 \(x_0=0\) 时只剩一项，而 \(\dim W_g=2\)。阻尼振子 \(\ddot x+2\gamma\dot x+\omega_0^2x=0\) 在 \(\omega_0^2>\gamma^2\) 时有共轭复根；过阻尼时两根都是实的。
+\end{remark}
+
+\section{有限维线性流的因子}
+\label{v12c:factor}
+
+\begin{conjecture}[有限维线性因子]
+\label{v12c:cb}
+存在 \(N\)、矩阵 \(A\in\R^{N\times N}\)、光滑映射 \(\pi:\R^N\to\R^d\) 与开集 \(U\)，使给定的流满足
+\[
+\pi(e^{At}z)=\Phi^t(\pi(z)),\qquad z\in U.
+\]
+\end{conjecture}
+
+这条猜想尚未证明，也尚未否定。一条周期轨道可以这样写：相位放进 \(A\) 的一个旋转，波形放进 \(\pi\)。无限傅里叶级数只说明该观测量不满足定理~\ref{v12c:koop}。它不否定这一条轨道上的猜想~\ref{v12c:cb}。
+
+\begin{theorem}[周期的局部常值]
+\label{v12c:per}
+设猜想~\ref{v12c:cb} 的恒等式在开集 \(U\) 上成立，\(W\subset\R^N\) 为开集，\(\pi|_W\) 单射，并且 \(0\notin\sigma(A)\)。设 \(s\in I\) 上有连续的周期点族，周期 \(T(s)>0\) 连续，并有连续提升 \(z(s)\in U\cap W\)，\(z(s)\neq 0\)，而且 \(e^{AT(s)}z(s)\in W\)。则 \(T\) 在 \(I\) 上为常数。
+\end{theorem}
+
+\begin{proof}
+\(e^{AT}z=z\) 且 \(z\neq 0\) 时，\(1\) 是 \(e^{AT}\) 的特征值。谱映射给出某个 \(\lambda\in\sigma(A)\) 使 \(e^{\lambda T}=1\)。由 \(T>0\) 得 \(\operatorname{Re}\lambda=0\)。\(0\notin\sigma(A)\) 排除 \(\lambda=0\)。故
+\[
+T\in\Theta=\bigcup_{\lambda\in\sigma(A)\cap i\R\setminus\{0\}}
+\Bigl\{\frac{2\pi k}{|\operatorname{Im}\lambda|}:k\ge 1\Bigr\}.
+\]
+\(\sigma(A)\) 有限，\(\Theta\) 可数。半共轭给出 \(\pi(e^{AT(s)}z(s))=\pi(z(s))\)。两点都在 \(W\) 中，单射推出 \(e^{AT(s)}z(s)=z(s)\)，故 \(T(s)\in\Theta\)。\(T\) 连续，像连通。非退化区间不可数，所以 \(T\) 是常数。
+\end{proof}
+
+\begin{theorem}[允许零特征值]
+\label{v12c:perr}
+记号同定理~\ref{v12c:per}，但允许 \(0\in\sigma(A)\)。把 \(\R^N\) 分成广义零特征子空间 \(E_0\) 与其余不变子空间 \(E_r\)，\(z=z_0+z_r\)。把 \(z(s)\neq 0\) 换成 \(z_r(s)\neq 0\)。令
+\[
+\Theta_r=\bigcup_{\lambda\in\sigma(A|_{E_r})\cap i\R}
+\Bigl\{\frac{2\pi k}{|\operatorname{Im}\lambda|}:k\ge 1\Bigr\}.
+\]
+则 \(T(s)\in\Theta_r\)，并且 \(T\) 为常数。\(A\) 有限时 \(\Theta_r\) 必可数。同一个 \(|\operatorname{Im}\lambda|\) 的重数与 Jordan 块不增加 \(\Theta_r\) 的元素。
+\end{theorem}
+
+\begin{proof}
+半共轭与单射仍给出 \(e^{AT}z=z\)。\(E_0\) 与 \(E_r\) 都不变，故两个分量各自被固定。\(z_r\neq 0\) 使 \(e^{AT}|_{E_r}\) 有特征值 \(1\)。对应的 \(\lambda\neq 0\) 满足 \(e^{\lambda T}=1\)，因而 \(\operatorname{Re}\lambda=0\)。\(T\in\Theta_r\)。常值性与定理~\ref{v12c:per} 相同。
+
+零特征值的 Jordan 块写成 \(tN\)。\(e^{tN}-I=NM\)，其中 \(M=tI+t^2N/2!+\cdots\)。\(t\neq 0\) 时 \(M\) 可逆，且与 \(N\) 可交换，故 \((e^{tN}-I)v=0\) 当且仅当 \(Nv=0\)。纯虚特征值 \(i\omega\) 的 Jordan 块在 \(e^{i\omega T}=1\) 时化成同一结论，广义分量必须被幂零部分映为零。周期仍是 \(2\pi k/|\omega|\)。两个不可公度的虚特征值同时出现在 \(z_r\) 中时，\(T\) 还落在两列周期的交集里。交集是 \(\Theta_r\) 的子集。
+\end{proof}
+
+\begin{remark}
+\label{v12c:perrem}
+只有真正的核在每个时刻都被固定。这些点的像是平衡点，周期可以任意指定。单摆的摆动不是平衡点，提升不能整个落在 \(E_0\) 里。
+
+三条边界如下。\(\pi(z)=|z|\)、\(A\) 为平面旋转、像是正半轴上的恒等流时，猜想~\ref{v12c:cb} 的恒等式成立，但 \(\pi\) 不单射。\(z\in\ker A\) 时像是平衡点。\(e^{AT(s)}z(s)\) 离开 \(W\) 时，单射用不上。
+
+因此，单摆 \(\ddot\theta+\sin\theta=0\) 与无阻尼 Duffing 方程 \(\ddot x+x+x^3=0\) 的周期随振幅连续变化时，不存在同时包含整族连续提升、使 \(\pi\) 单射、并且一个周期后仍留在其中的 \(W\)。单独一条轨道不受定理~\ref{v12c:per} 阻挡。
+
+双曲极限环的管状邻域里，Floquet 坐标把流写成旋转加线性收缩。那里 \(0\notin\sigma(A)\)，周期是常数。整块吸引域再加上内部平衡点、并要求 \(\pi\) 在这一整块上光滑，仍没有证明。
+
+线性流的紧不变集落在中心子空间里，是点或环面。它的连续像不能是混合吸引子。非紧空间上、带正实部特征值的线性流，不在这一句里。
+
+脚本 \texttt{numerics/koopman\_g1\_check.py} 用椭圆积分计算周期。单摆振幅 \(0.5\) 与 \(2.0\) 是 \(6.38278970\) 与 \(8.34975293\)。Duffing 振幅 \(0.5\) 与 \(2.0\) 是 \(5.76884554\) 与 \(3.17972332\)。同一周期上的余弦系数，Duffing 在振幅 \(0.5\) 的 \(k=1,3,5,7,9\) 是 \(2.483\times 10^{-1}\)、\(1.646\times 10^{-3}\)、\(1.084\times 10^{-5}\)、\(7.137\times 10^{-8}\)、\(4.70\times 10^{-10}\)；振幅 \(2.0\) 是 \(9.671\times 10^{-1}\)、\(3.182\times 10^{-2}\)、\(1.014\times 10^{-3}\)、\(3.235\times 10^{-5}\)、\(1.031\times 10^{-6}\)，下一项 \(k=11\) 是 \(3.29\times 10^{-8}\)。系数按几何比下降。有限截断是近似。Van der Pol 方程在 \(\mu=1\)、初值 \((2,0)\) 时，周期数值是 \(6.66328685\)。奇次谐波到 \(k=23\) 仍高于偶次底。这不是系数永不截断的证明。
+\end{remark}
+
+\section{三块范围}
+\label{v12c:open}
+
+\subsection{可以被清单表达的动力学}
+\label{v12c:dyn}
+
+已经划定的是这些。定理~\ref{v12c:mult} 给出有限个互异频率上与时间平移交换的线性映射。定理~\ref{thm:tworead} 在固定坐标卡上把周期轨迹写成谱清单，截断是正交投影。命题~\ref{prop:linshift} 在 \(L^2(\R)\) 上把平移写成乘子；周期轨道不在这个空间里。命题~\ref{prop:finwin} 把有限窗口拆成连续谱、混叠和窗口尾。命题~\ref{prop:ode} 与第~\ref{v12b:ode} 节把常系数线性方程的解，包括重根，写成清单。定理~\ref{v12c:koop} 给出一个观测量恰好有有限清单的判据。命题~\ref{v12:trunc} 给出周期记录的误差律。定理~\ref{v12c:per} 与定理~\ref{v12c:perr} 划出一条边界：单射区域内，非平衡周期点的周期不能随参数连续变化。
+
+尚未划定的部分与定理~\ref{thm:tworead} 的证明末尾所列相同。
+
+\subsection{可以被清单表达的流形}
+\label{v12c:man}
+
+已经划定的是这些。定义~\ref{def:chart} 与定理~\ref{thm:local} 在 \(\omega_i\) 点点无关处给出时间图的局部微分同胚。定理~\ref{thm:exact} 给出球面波序数沿路径展开与路径无关。定理~\ref{thm:metric} 由 \(A\) 写次序数度规。定理~\ref{v12:eikonal} 给出相位场写成精确清单的条件：振幅调和；否则误差由 \(\nabla^{2}A/A\) 控制。
+
+已经划定的限制是这些。命题~\ref{prop:specman} 说，固定坐标卡上的对应不是 \(Q\) 上的范畴等价；只保留频率、不保留相位和强度时，对应不是单的。惯性度量与定理~\ref{thm:metric} 的序数度规是两个对象。哪一类坐标把测地线写成有限清单，没有定理。弧长参数下的圆是有限三角多项式。单摆与无阻尼 Duffing 方程的周期随振幅变化，整族不能待在定理~\ref{v12c:per} 的单射区域里。两种度规何时相容，没有定理。
+
+\subsection{可以统一求解的范围}
+\label{v12c:solve}
+
+求解是指未知量由清单上的运算读出。已经划定的是这些。定理~\ref{v12c:mult} 的乘子代数里，命题~\ref{prop:filter} 与命题~\ref{v12b:residue} 按频率读出，命题~\ref{prop:ident} 反求乘子。闭环增益是 \(H/(1+HK)\)，分母不为零时有定义。第~\ref{v12b:ode} 节把常系数方程的齐次解、强迫解和一般强迫读成清单的叠加。命题~\ref{v12:trunc} 读出保留若干频率之后的均方误差。
+
+约束和目标可以写在这份表达旁边，目前不进入同一次求解。广义力留在方程右端，不写入惯性度量。注~\ref{rem:forced} 把右端的一部分移到左边：移过去的项与度量并列，不进入度量。受迫流形的测地线不改称为 \(M\) 或 \(g\) 的测地线。这一注还写下可达性：方程决定目标是否可达；不可达时要改的是方程的形式，也就是外部条件。对可达性的判断和追求，已经显现出智能应有的推理能力。这一注不把约束和目标放进同一次求解。约束残差不写入度量。谱不写入随后的力。已经证明的统一求解，只在动力学已经被清单表达、并且未知量就是这些乘子或这些系数的时候成立。把约束和目标与尚未划定的非线性动力学放进同一次求解，没有定理。右端有力的轨迹仍是受控轨迹，不改称为测地线。
+
+猜想~\ref{v12b:resolv}，以及第~\ref{v12b:scope} 节列出的变系数方程、多模 Prony 的完整误差分析和余弧估计，仍未证明。
+
+
+\color{black}
+\section{结论}
+
+二维时间几何是一个有定义、有模型、有坐标定理的对象。相干波源是轴。干涉序数是坐标。程函关系把一个周期换成一个波长，从而在序数空间里写出长度。平面波给出等间距的仿射条纹，球面波给出疏密变化的双曲条纹。序数的小数来自干涉，整数来自校准；球面波上这个展开与路径无关。源不共线时，两个序数至多留下两个点；第四个波源若在这两点所定的双曲线之外，就把它们分开。圆周展开长度与直径的序数差之比是 \(\pi\)。
+
+时间代数与此并列。质数是钟。频率 \(\log p\) 的整数振幅叠加唯一地写出每个正整数。频率 \(p\) 的指数和，其傅里叶系数是哥德巴赫方程与孪生质数的解数。筛法是这些钟的相消，中国剩余定理是局部相位的合成，\(\zeta\) 的欧拉积是全体质数钟的生成函数。
+
+证明问题接着这两部分来写。猜想是：证明就是寻找序数空间里的整数格点，钟在该格点的空间原像上交汇。时间图的交汇处是离散的；平面波的交汇处是仿射格；序数 \((-2,-4)\) 的交汇处是 \((6,8)\)；哥德巴赫的一个解是直线 \(p+q=N\) 上的一个整点。递归可枚举的存在性命题为真，当且仅当一只多项式钟在整数格上有零点。
+
+时间运算说明这些结构为什么能相加。频率不随时刻改变，时长的增量就只依赖时长本身，先走再走等于一次走完，并且可以反向走回。频率不随地点改变，同一段位移或同一次乘以 \(p\) 在每一点加上同一个序数。各钟频率相同且为常数时，相对序数停在空间切片上，共同序数沿演化累加，重复 \(k\) 次等于走一段 \(ks\)。常数移相与时间平移是同一件事：相位加上 \(\Delta\varphi\) 等于把读数挪到时刻 \(t+\Delta\varphi/\omega\)。共同移相挪动共同时间，单钟移相挪动钟与钟之间的时间差。一个复振幅是一对同频钟，相对序数是 \(1/4\)。\(n\) 个量子比特的一般纯态有 \(2^n\) 个复振幅，也就是 \(2^n\) 对同频钟。可分态收成每只量子比特一对；纠缠态的对数随计算基增长。本稿没有把后者收成关于 \(n\) 的多项式对。一次读数给出确定的序数。量子测量的单次输出是随机的，全局相位也不是一段时长。这些结构与量子计算的干涉层存在形式上的对应关系。
+
+波动的时空展开把一个时刻的空间波形写成原点处时间演化的重排。单色波的序数 \(m=\tau/T\)。频率相同时，停在一点上等下去并不改变相对序数。观测通道每一步只输出一个字母时，\(N\) 个空间采样从第一个写到最后一个，时钟至少跨过 \(N-1\) 步。
+
+基本设想是：时间与空间一样无摩擦、局部均匀，因此时长可以相加；时间又带有由频率生成的演化，所以同一套钟既能在一个时刻把干涉铺在空间上，也能沿时钟把干涉读出来。几何用相干波源作轴，代数用质数作钟，证明是这些钟在整数格点上的交汇。
+
+本稿写下时间数学的定义、模型和已经完成的定理。\color{blue}二维两个模型里的曲率已由定理~\ref{thm:wavefront} 写下。任意维球面波的次数与实根分类已由定理~\ref{v12:sphdeg} 与定理~\ref{v12:sphclass} 写下。一般底流形上的周期、干涉累积映射的估计，以及猜想里尚未写成显式钟的推演，留给以后的研究。\color{black}
+
+作者不是严肃的研究者，只是一名工程师。文章的错漏在所难免。这不影响时间数学本身的存在，也不影响它的有效。本文只做抛砖引玉。
+
+\begin{thebibliography}{99}
+
+\bibitem{matiyasevich1970}
+Yu.~V.~Matiyasevich,
+Enumerable sets are {D}iophantine,
+\emph{Dokl. Akad. Nauk SSSR}, \textbf{191} (1970), 279--282;
+English translation, \emph{Soviet Math. Dokl.}, \textbf{11} (1970), 354--357.
+
+\bibitem{hardy1923}
+G.~H.~Hardy and J.~E.~Littlewood,
+Some problems of `{P}artitio numerorum'; {III}:
+On the expression of a number as a sum of primes,
+\emph{Acta Mathematica}, \textbf{44} (1923), 1--70.
+
+\bibitem{einstein1905}
+A.~Einstein,
+Zur Elektrodynamik bewegter K{\"o}rper,
+\emph{Annalen der Physik}, \textbf{17} (1905), 891--921.
+
+\bibitem{synge1921}
+J.~L.~Synge,
+A system of space-time co-ordinates,
+\emph{Nature}, \textbf{108} (1921), 275.
+\url{https://doi.org/10.1038/108275a0}
+
+\bibitem{perlick2007}
+V.~Perlick,
+On the radar method in general-relativistic spacetimes,
+arXiv:0708.0170, 2007.
+
+\bibitem{chan1994}
+Y.~T.~Chan and K.~C.~Ho,
+A simple and efficient estimator for hyperbolic location,
+\emph{IEEE Transactions on Signal Processing}, \textbf{42} (1994), 1905--1915.
+\url{https://doi.org/10.1109/78.301830}
+
+\bibitem{hofmann2001}
+B.~Hofmann-Wellenhof, H.~Lichtenegger, and J.~Collins,
+\emph{Global Positioning System: Theory and Practice},
+5th~ed., Springer, 2001.
+
+\bibitem{feynman1982}
+R.~P.~Feynman,
+Simulating physics with computers,
+\emph{International Journal of Theoretical Physics}, \textbf{21} (1982), 467--488.
+
+\bibitem{shor1997}
+P.~W.~Shor,
+Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer,
+\emph{SIAM Journal on Computing}, \textbf{26} (1997), 1484--1509.
+
+\end{thebibliography}
+
+\end{document}
